@@ -1,12 +1,18 @@
 {
   "compilerOptions": {
+    "allowJs": false,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "esModuleInterop": true,
-    "rootDir": ".",
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": true,
     "skipLibCheck": true,
     "strict": true,
-    "target": "es2022",
-    "moduleResolution": "NodeNext",
-    "module": "NodeNext",
+    "target": "esnext",
+    "rootDir": ".",
   },
   "include": ["./**/*.ts"]
 }

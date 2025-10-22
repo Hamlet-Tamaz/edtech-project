@@ -1,7 +1,7 @@
-import express, { Request, Response } from 'express'
+import express, { type Request, type Response} from 'express'
 import morgan from 'morgan'
 
-import knex from './knex'
+import knex from './knex.ts'
 
 const getKnowledgeCheckBlocks = async (req: Request, res: Response) => {
   const knowledgeCheckBlocks = await knex('knowledgeCheckBlocks')

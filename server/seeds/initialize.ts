@@ -1,4 +1,6 @@
-exports.seed = async knex => {
+import type { Knex } from 'knex'
+
+export const seed = async (knex: Knex) => {
   // Deletes ALL existing entries
   await knex('answers').del()
   await knex('knowledgeCheckBlocks').del()
