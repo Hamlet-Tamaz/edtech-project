@@ -1,0 +1,94 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rem;
+  background-color: white;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  z-index: 900;
+  gap: 2rem;
+}
+
+.header-menu-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  justify-content: center;
+  align-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+}
+
+.header-menu-btn span {
+  display: block;
+  width: 2.4rem;
+  height: 0.2rem;
+  background-color: #333;
+  transition: all 0.3s;
+}
+
+.header-menu-btn:hover span {
+  background-color: #0097d6;
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex: 1;
+}
+
+.header-back {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: #666;
+  text-decoration: none;
+  font-size: 1.4rem;
+  transition: color 0.2s;
+}
+
+.header-back:hover {
+  color: #0097d6;
+}
+
+.header-back svg {
+  transform: rotate(180deg);
+}
+
+.header-pagination {
+  font-size: 1.4rem;
+  color: #999;
+  margin-left: auto;
+}
+
+/* Adjust header position when sidebar is open on desktop */
+@media (min-width: 960px) {
+  .header {
+    left: 28rem;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .header {
+    padding: 0 1.5rem;
+    gap: 1.5rem;
+  }
+
+  .header-back span {
+    display: none;
+  }
+
+  .header-pagination {
+    font-size: 1.2rem;
+  }
+}

@@ -2,6 +2,9 @@ import type { Knex } from 'knex'
 
 export const seed = async (knex: Knex) => {
   // Deletes ALL existing entries
+  await knex('userBlockStates').del()
+  await knex('lessonKnowledgeCheckBlocks').del()
+  await knex('lessons').del()
   await knex('answers').del()
   await knex('knowledgeCheckBlocks').del()
   await knex('questions').del()
@@ -197,4 +200,55 @@ export const seed = async (knex: Knex) => {
       pos: 2,
     },
   ])
+
+  // Insert lessons
+  await knex('lessons').insert([
+    {
+      id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+      title: 'Sample Lesson 1',
+      order: 1,
+    },
+    {
+      id: '2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e',
+      title: 'Sample Lesson 2',
+      order: 2,
+    },
+    {
+      id: '3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f',
+      title: 'Sample Lesson 3',
+      order: 3,
+    },
+  ])
+
+  // Associate all 5 knowledge check blocks with each lesson
+  const lessonIds = [
+    '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+    '2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e',
+    '3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f',
+  ]
+
+  const blockIds = [
+    'e50acfd3-a870-4cad-9ef2-a2ca30d24d81',
+    'd6e66ed2-d5e1-46e9-aaf7-4d31b8625ce0',
+    'df351bd7-7451-412d-a7dc-0e6133def875',
+    'ea39f39f-7150-43d8-8713-da016ec5334c',
+    '299d8227-ee88-4cc8-8f67-35fa992c38c4',
+  ]
+
+  const lessonBlockAssociations = []
+  let associationId = 1
+
+  for (const lessonId of lessonIds) {
+    for (let i = 0; i < blockIds.length; i++) {
+      lessonBlockAssociations.push({
+        id: `${associationId.toString().padStart(8, '0')}-0000-0000-0000-000000000000`,
+        lessonId,
+        knowledgeCheckBlockId: blockIds[i],
+        order: i,
+      })
+      associationId++
+    }
+  }
+
+  await knex('lessonKnowledgeCheckBlocks').insert(lessonBlockAssociations)
 }

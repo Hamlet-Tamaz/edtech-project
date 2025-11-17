@@ -1,0 +1,60 @@
+.home-page {
+  min-height: 100vh;
+  background-color: #f9f9f9;
+}
+
+.home-content {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+
+.home-welcome {
+  background-color: white;
+  padding: 3rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 3rem;
+  font-size: 1.6rem;
+  line-height: 1.8;
+  color: #333;
+}
+
+.home-welcome p {
+  margin: 0 0 1.5rem 0;
+}
+
+.home-welcome p:last-child {
+  margin-bottom: 0;
+}
+
+.home-welcome a {
+  color: #0097d6;
+  text-decoration: underline;
+}
+
+.home-welcome a:hover {
+  color: #007ab8;
+}
+
+.home-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .home-content {
+    padding: 3rem 1.5rem;
+  }
+
+  .home-welcome {
+    padding: 2rem;
+    font-size: 1.4rem;
+  }
+
+  .home-lessons {
+    gap: 1rem;
+  }
+}

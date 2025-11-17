@@ -1,0 +1,81 @@
+.lesson-content {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 4rem 2rem;
+}
+
+.lesson-intro {
+  background-image: url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&h=600&fit=crop');
+  background-size: cover;
+  background-position: center;
+  padding: 6rem 4rem;
+  border-radius: 0.4rem;
+  margin-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.lesson-intro::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(45, 62, 80, 0.85);
+}
+
+.lesson-intro p {
+  position: relative;
+  font-size: 2.4rem;
+  line-height: 1.6;
+  color: white;
+  margin: 0;
+  text-align: center;
+  z-index: 1;
+}
+
+.lesson-description {
+  background-color: white;
+  padding: 3rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 3rem;
+  font-size: 1.6rem;
+  line-height: 1.7;
+  color: #333;
+}
+
+.lesson-description p {
+  margin: 0 0 1.5rem 0;
+}
+
+.lesson-description p:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-emoji {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .lesson-content {
+    padding: 3rem 1.5rem;
+  }
+
+  .lesson-intro {
+    padding: 4rem 2rem;
+  }
+
+  .lesson-intro p {
+    font-size: 1.8rem;
+  }
+
+  .lesson-description {
+    padding: 2rem;
+    font-size: 1.4rem;
+  }
+}

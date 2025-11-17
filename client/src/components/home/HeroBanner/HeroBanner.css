@@ -1,0 +1,96 @@
+.hero-banner {
+  position: relative;
+  width: 100%;
+  height: 50rem;
+  background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1600&h=900&fit=crop');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-banner-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.hero-banner-content {
+  text-align: center;
+  color: white;
+  max-width: 80rem;
+}
+
+.hero-author {
+  margin-bottom: 3rem;
+  justify-content: center;
+}
+
+.hero-author .author-name {
+  color: white;
+}
+
+.hero-title {
+  font-size: 4.8rem;
+  font-weight: 700;
+  margin: 0 0 3rem 0;
+  line-height: 1.2;
+}
+
+.hero-resume-btn {
+  background-color: white;
+  color: #333;
+  border: none;
+  padding: 1.5rem 4rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  letter-spacing: 0.05em;
+}
+
+.hero-resume-btn:hover:not(:disabled) {
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.hero-resume-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .hero-banner {
+    height: 40rem;
+  }
+
+  .hero-title {
+    font-size: 3.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-banner {
+    height: 35rem;
+  }
+
+  .hero-title {
+    font-size: 2.8rem;
+  }
+
+  .hero-resume-btn {
+    padding: 1.2rem 3rem;
+    font-size: 1.3rem;
+  }
+}
