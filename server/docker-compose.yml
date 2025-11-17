@@ -8,6 +8,10 @@ services:
       - './src:/service/src'
       - './package.json:/service/package.json'
       - './package-lock.json:/service/package-lock.json'
+      # These volumes make migrations/seeds available in container without rebuilding
+      - './migrations:/service/migrations'
+      - './seeds:/service/seeds'
+      - './knexfile.ts:/service/knexfile.ts'
     depends_on:
       - postgres
     environment:

@@ -2,13 +2,20 @@
   "name": "rise-tech-challenge",
   "version": "0.1.0",
   "private": true,
-  "type":"module",
+  "type": "module",
   "scripts": {
     "start": "nodemon",
+    "start:cold": "/service/wait-for-it.sh postgres:5432 -t 300 && npm run setup && npm start",
+    "setup": "npm run db:migrate && npm run db:seed",
     "db:migrate": "knex migrate:latest",
     "db:seed": "knex seed:run",
-    "setup": "npm run db:migrate && npm run db:seed",
-    "start:cold": "/service/wait-for-it.sh postgres:5432 -t 300 && npm run setup && npm start"
+    "db:rollback": "knex migrate:rollback --all",
+    "db:reset": "knex migrate:rollback --all && knex migrate:latest && knex seed:run",
+    "docker:db:migrate": "docker compose exec app npm run db:migrate",
+    "docker:db:seed": "docker compose exec app npm run db:seed",
+    "docker:db:rollback": "docker compose exec app npm run db:rollback",
+    "docker:db:reset": "docker compose exec app npm run db:reset",
+    "docker:db:setup": "docker compose exec app npm run setup"
   },
   "dependencies": {
     "express": "^5.1.0",
@@ -20,6 +27,7 @@
     "@types/express": "^5.0.3",
     "@types/morgan": "^1.9.10",
     "nodemon": "^3.1.10",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }
 }
