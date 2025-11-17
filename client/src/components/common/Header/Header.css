@@ -62,7 +62,9 @@
 }
 
 .header-back svg {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
+  display: flex;
+  align-self: end;
 }
 
 .header-pagination {
@@ -71,12 +73,7 @@
   margin-left: auto;
 }
 
-/* Adjust header position when sidebar is open on desktop */
-@media (min-width: 960px) {
-  .header {
-    left: 28rem;
-  }
-}
+/* Header position adjusted via inline styles based on sidebar state */
 
 /* Responsive adjustments */
 @media (max-width: 640px) {

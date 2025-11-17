@@ -20,12 +20,13 @@ const sanitizeConfig = {
     'span': ['class'],
     'a': ['href', 'class', 'target', 'rel'],
     'img': ['src', 'alt', 'class', 'width', 'height'],
+    'hr': ['class'],
   },
   allowedClasses: {
-    'div': ['lesson-intro', 'lesson-description', 'lesson-conclusion'],
+    'div': ['lesson-intro-cover', 'lesson-description', 'lesson-conclusion', 'wide-cover', 'emphasis-block'],
     'p': ['lesson-emoji', 'conclusion-text'],
     'h3': ['lesson-block-section-title'],
-    'hr': ['conclusion-divider'],
+    'hr': ['conclusion-divider', 'cover-image-divider'],
   },
 }
 

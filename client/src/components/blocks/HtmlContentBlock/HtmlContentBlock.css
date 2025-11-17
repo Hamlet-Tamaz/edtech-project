@@ -2,5 +2,21 @@
   /* Container for HTML content blocks */
 }
 
-/* The CSS classes for lesson-intro, lesson-description, etc. are already defined in LessonContent.css */
+/* The CSS classes for lesson-intro-cover, lesson-description, etc. are already defined in LessonContent.css */
 /* This component renders HTML that uses those existing styles */
+
+/* Style for images in HTML content */
+.html-content-block-inner img.html-content-image {
+  cursor: zoom-in;
+  transition: opacity 0.2s ease;
+}
+
+.html-content-block-inner img.html-content-image:hover {
+  opacity: 0.9;
+}
+
+.html-content-block-inner > *:not(.wide-cover) {
+  /* padding-block: 3.4rem; */
+  padding-inline: 8rem;
+  /* margin-inline: 3rem; */
+}

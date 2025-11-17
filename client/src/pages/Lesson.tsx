@@ -104,9 +104,10 @@ const Lesson: React.FC = () => {
         onMenuClick={toggleSidebar}
         showBackButton={true}
         pagination={`Lesson ${lesson.order} of ${lessons.length}`}
+        sidebarOpen={sidebarOpen}
       />
       <main style={{
-        marginLeft: window.innerWidth >= 960 ? '28rem' : '0',
+        marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
         marginTop: '6rem',
         transition: 'margin-left 0.3s ease'
       }}>

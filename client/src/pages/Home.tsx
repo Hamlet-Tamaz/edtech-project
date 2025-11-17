@@ -102,9 +102,10 @@ const Home: React.FC = () => {
       <Header
         onMenuClick={toggleSidebar}
         showBackButton={false}
+        sidebarOpen={sidebarOpen}
       />
       <main style={{
-        marginLeft: window.innerWidth >= 960 ? '28rem' : '0',
+        marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
         marginTop: '6rem',
         transition: 'margin-left 0.3s ease'
       }}>

@@ -6,15 +6,25 @@ interface HeaderProps {
   onMenuClick: () => void
   showBackButton?: boolean
   pagination?: string
+  sidebarOpen?: boolean
 }
 
 const Header: React.FC<HeaderProps> = ({
   onMenuClick,
   showBackButton = false,
-  pagination
+  pagination,
+  sidebarOpen = false
 }) => {
+  const isDesktop = window.innerWidth >= 960
+
   return (
-    <header className="header">
+    <header
+      className="header"
+      style={{
+        left: isDesktop && sidebarOpen ? '28rem' : '0',
+        transition: 'left 0.3s ease'
+      }}
+    >
       <button
         className="header-menu-btn"
         onClick={onMenuClick}

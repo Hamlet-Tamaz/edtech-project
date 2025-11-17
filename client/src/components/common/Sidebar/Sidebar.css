@@ -5,11 +5,12 @@
   bottom: 0;
   width: 28rem;
   background-color: var(--color-background);
-  border-right: 1px solid var(--color-theme-transparent);
+  /* border-right: 1px solid var(--color-theme-transparent); */
   display: flex;
   flex-direction: column;
   z-index: 1000;
   transition: transform 0.3s ease;
+  transform: translateX(-100%);
 }
 
 .sidebar-overlay {
@@ -157,27 +158,19 @@
   line-height: 1.5;
 }
 
-/* Mobile: sidebar hidden by default, slides in when open */
+.sidebar.open {
+  transform: translateX(0);
+}
+
+/* Mobile: overlay shown */
 @media (max-width: 959px) {
-  .sidebar {
-    transform: translateX(-100%);
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
   .sidebar-overlay {
     display: block;
   }
 }
 
-/* Desktop: sidebar always visible */
+/* Desktop: no overlay */
 @media (min-width: 960px) {
-  .sidebar {
-    transform: translateX(0);
-  }
-
   .sidebar-overlay {
     display: none;
   }

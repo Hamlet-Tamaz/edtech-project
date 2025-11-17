@@ -3,8 +3,8 @@
 }
 
 .question-text {
-  font-size: 2rem;
-  font-weight: 600;
+  font-size: 1.6em;
+  font-weight: 400;
   color: #333;
   margin: 0 0 2rem 0;
   line-height: 1.5;
@@ -21,6 +21,12 @@
   height: auto;
   border-radius: 0.4rem;
   display: block;
+  cursor: zoom-in;
+  transition: opacity 0.2s ease;
+}
+
+.question-image:hover {
+  opacity: 0.9;
 }
 
 /* Responsive adjustments */

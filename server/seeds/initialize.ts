@@ -236,11 +236,14 @@ export const seed = async (knex: Knex) => {
 
   // HTML content for intro sections (intro + description + section title)
   const introHtmlContent = `
-    <div class="lesson-intro">
-      <p><strong>In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.</strong></p>
+    <div class="lesson-intro-cover wide-cover">
+      <hr class="cover-image-divider" />
+      <p>In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.</p>
     </div>
     <div class="lesson-description">
       <p>Below is an example of Rise's knowledge check block for you to play with. We can't wait to see what you can do!</p>
+    </div>
+    <div class="lesson-description emphasis-block wide-cover">
       <p class="lesson-emoji">👉 Consider how your block will look with different types of content.</p>
     </div>
     <h3 class="lesson-block-section-title">Knowledge Check Block</h3>

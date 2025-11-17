@@ -1,5 +1,6 @@
-import React from 'react'
+import React, { useState } from 'react'
 import type { Question } from '../../../types'
+import ImageModal from '../../common/ImageModal'
 import './QuestionBlock.css'
 
 interface QuestionBlockProps {
@@ -7,6 +8,16 @@ interface QuestionBlockProps {
 }
 
 const QuestionBlock: React.FC<QuestionBlockProps> = ({ question }) => {
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
+  const handleImageClick = () => {
+    setIsModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false)
+  }
+
   return (
     <div className="question-block">
       <h2 className="question-text">{question.text}</h2>
@@ -16,6 +27,13 @@ const QuestionBlock: React.FC<QuestionBlockProps> = ({ question }) => {
             src={question.media.url}
             alt="Question illustration"
             className="question-image"
+            onClick={handleImageClick}
+          />
+          <ImageModal
+            imageUrl={question.media.url}
+            alt="Question illustration"
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
           />
         </div>
       )}
