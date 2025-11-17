@@ -36,6 +36,7 @@ Rise allows customers to create responsive single page, vertically scrolling les
 Your goal is to implement one of Rise's interactive blocks (see [this Rise lesson](https://rise.articulate.com/share/YaZWnWdc2El8-M-4gcZ9eQD0lB9iRXDn#/lessons/lZ0qX7FvbGICXnk-30conqfR_JAFagbh) for an example).
 
 At a minimum, your implementation should:
+
 - [x] Decorate the knowledge block returned from [`getKnowledgeCheckBlocks`](/server/src/index.ts) with `questions`, `answers`, and `media` from the Postgres Database.
 - [x] Populate your interactive block's configuration from the provided REST API (see [`/server`](/server/src/))
 - [x] Use `react` and TypeScript to create a UI that replicates [the knowledge check block from this sample lesson](https://rise.articulate.com/share/YaZWnWdc2El8-M-4gcZ9eQD0lB9iRXDn#/lessons/lZ0qX7FvbGICXnk-30conqfR_JAFagbh)
@@ -51,7 +52,7 @@ What you choose to implement from there is up to you. :)
 
 - You only need to implement the box under the "Knowledge Check Block" heading with the image, choices, and feedback; don't worry about implementing the sidebar or lesson header.
 - Your interactive block implementation should live in the [`/client`](/client) directory, an app skeleton has been provided in the directory
-- The beginnings of a REST API lives in [`/server`](/server/src/) and is reachable at http://localhost:5001
+- The beginnings of a REST API lives in [`/server`](/server/src/) and is reachable at <http://localhost:5001>
   - The REST API currently only returns the parent `knowledgeCheckBlock` with no questions, answers, or media tied to it.
 - When we evaluate your submission, we will use the existing steps outlined in this [README](#getting-started) to run it.
 
@@ -69,7 +70,7 @@ Install [Docker Community Edition](https://hub.docker.com/search?q=&type=edition
 - :penguin: [Linux](https://hub.docker.com/search/?type=edition&offering=community&operating_system=linux)
 - 🪟 [Windows](https://hub.docker.com/editions/community/docker-ce-desktop-windows)
 
-#### To get the Client up and running on your dev machine:
+#### To get the Client up and running on your dev machine
 
 1. `cd client`
 1. `nvm install`
@@ -79,7 +80,7 @@ Install [Docker Community Edition](https://hub.docker.com/search?q=&type=edition
 
 The client will be available at port 3000
 
-#### To get the REST API up and running on your dev machine:
+#### To get the REST API up and running on your dev machine
 
 1. `cd server`
 1. `docker-compose up`
@@ -98,18 +99,21 @@ If you install any new packages or add a new database migration file you'll want
 
 If you want to clear all persisted user progress (answers, submissions, etc.) to start fresh, you have several options:
 
-**Option 1: Using the npm script (recommended)**
+#### Option 1: Using the npm script (recommended)
+
 ```bash
 cd server
 npm run docker:clear:state
 ```
 
-**Option 2: Using the API endpoint**
+#### Option 2: Using the API endpoint
+
 ```bash
 curl -X DELETE http://localhost:5001/user-block-states
 ```
 
-**Option 3: Reset entire database (clears everything including lessons)**
+#### Option 3: Reset entire database (clears everything including lessons)
+
 ```bash
 cd server
 npm run docker:db:reset
@@ -131,7 +135,8 @@ This document summarizes the implementation of the Rise Developer Challenge Reac
 
 #### 1. Server API Extensions ✅
 
-**New Endpoints:**
+##### New Endpoints
+
 - `GET /lessons` - Returns all lessons
 - `GET /lessons/:lessonId` - Returns specific lesson
 - `GET /lessons/:lessonId/knowledge-check-blocks` - Returns blocks for a lesson
@@ -146,14 +151,16 @@ This document summarizes the implementation of the Rise Developer Challenge Reac
 
 #### 2. Database Schema ✅
 
-**New Tables:**
+##### New Tables
+
 - `lessons` - Stores lesson information (id, title, order, section, sectionOrder)
 - `lessonBlocks` - Junction table linking lessons to blocks (supports Q&A and HTML content blocks)
 - `lessonKnowledgeCheckBlocks` - Legacy junction table (maintained for compatibility)
 - `htmlContentBlocks` - Stores HTML content blocks
 - `userBlockStates` - Stores user interaction state for each block
 
-**Seed Data:**
+##### Seed Data
+
 - Multiple lessons organized by sections
 - Knowledge check blocks with questions, answers, media, and feedback
 - HTML content blocks for lesson structure
@@ -198,11 +205,13 @@ client/src/
 
 #### 4. Routing ✅
 
-**Routes:**
+##### Routes
+
 - `/` - Home page
 - `/lessons/:lessonId` - Individual lesson page
 
-**Navigation:**
+##### Navigation
+
 - React Router for SPA navigation
 - Links from home page to lessons
 - Sidebar navigation between lessons with section grouping
@@ -211,18 +220,21 @@ client/src/
 
 #### 5. Responsive Design ✅
 
-**Breakpoints:**
+##### Breakpoints
+
 - Mobile: < 640px
 - Tablet: 640px - 959px
 - Desktop: ≥ 960px
 
-**Sidebar Behavior:**
+##### Sidebar Behavior
+
 - < 960px: Hidden by default, slides in with overlay when opened
 - ≥ 960px: Always visible, auto-opens
 - Manual toggle via hamburger menu works at all sizes
 - Section-based organization with expand/collapse
 
-**Mobile Optimizations:**
+##### Mobile Optimizations
+
 - Touch-friendly buttons (min 44x44px)
 - Responsive typography
 - Stacked layouts on small screens
@@ -231,13 +243,15 @@ client/src/
 
 #### 6. State Persistence ✅
 
-**What's Persisted:**
+##### What's Persisted
+
 - Selected answer ID
 - Submission status
 - Correct/incorrect status
 - Feedback visibility
 
-**How It Works:**
+##### How It Works
+
 - On mount: Load saved state from API (batch fetch for performance)
 - On change: Save state to API immediately with retry logic
 - On refresh: UI restores exactly as it was
@@ -247,34 +261,39 @@ client/src/
 
 #### 7. Knowledge Check Block Features ✅
 
-**Interaction Flow:**
+##### Interaction Flow
+
 1. User selects an answer (radio button)
 2. User clicks SUBMIT button
 3. Feedback appears with animation
 4. If incorrect, "TAKE AGAIN" button appears
 5. If correct, shows success message
 
-**Visual States:**
+##### Visual States
+
 - Default: Gray border
 - Selected: Blue border
 - Correct: Green border with checkmark
 - Incorrect: Red border with X
 
-**Animations:**
+##### Animations
+
 - Feedback block fades in and slides up
 - Smooth transitions on hover
 - Image modal with zoom functionality
 
 #### 8. Static Content ✅
 
-**Hardcoded Text:**
+##### Hardcoded Text
+
 - Course title: "Rise Developer Challenge V2"
 - Author name: "Rachel Donovan"
 - Welcome messages on home page
 - Button labels (RESUME COURSE, SUBMIT, TAKE AGAIN)
 - Footer text: "That's all folks!"
 
-**Dynamic Content:**
+##### Dynamic Content
+
 - Lesson titles from database
 - Questions, answers, feedback from database
 - Media URLs from database
@@ -283,12 +302,14 @@ client/src/
 
 #### 9. Author Information ✅
 
-**Current Implementation:**
+##### Current Implementation
+
 - Hardcoded name: "Rachel Donovan"
 - Dynamically generated initials: "RD"
 - Circular avatar with blue background
 
-**Future TODOs (in code comments):**
+##### Future TODOs (in code comments)
+
 - Replace hardcoded author with user data from login flow
 - Fetch author info from /api/user or similar endpoint
 - Implement authentication and user session management
@@ -316,6 +337,7 @@ The application follows a modular component architecture with clear separation o
 ### State Persistence
 
 State persistence is implemented using:
+
 - PostgreSQL database for storage
 - REST API endpoints for state management
 - Batch fetching for performance optimization
@@ -325,6 +347,7 @@ State persistence is implemented using:
 ### Responsive Design
 
 The application is fully responsive with:
+
 - Mobile-first approach
 - Progressive enhancement for larger screens
 - Touch-friendly interactions
@@ -334,12 +357,14 @@ The application is fully responsive with:
 ### Testing the Application
 
 #### Start the Server
+
 ```bash
 cd server
 docker-compose up --build
 ```
 
 #### Start the Client
+
 ```bash
 cd client
 npm install
@@ -347,10 +372,12 @@ npm start
 ```
 
 #### Access the Application
-- Client: http://localhost:3000
-- API: http://localhost:5001
+
+- Client: <http://localhost:3000>
+- API: <http://localhost:5001>
 
 #### Test API Endpoints
+
 ```bash
 # Get all lessons
 curl http://localhost:5001/lessons
@@ -388,9 +415,11 @@ curl http://localhost:5001/lessons/{lessonId}/status
 ### Lesson Endpoints
 
 #### `GET /lessons`
+
 Returns all lessons ordered by `order` field.
 
-**Response:**
+##### Response
+
 ```json
 [
   {
@@ -404,9 +433,11 @@ Returns all lessons ordered by `order` field.
 ```
 
 #### `GET /lessons/:lessonId`
+
 Returns a specific lesson by ID.
 
-**Response:**
+##### Response
+
 ```json
 {
   "id": "uuid",
@@ -418,9 +449,11 @@ Returns a specific lesson by ID.
 ```
 
 #### `GET /lessons/:lessonId/blocks`
+
 Returns all blocks (Q&A and HTML content) for a lesson, ordered by their position in the lesson.
 
-**Response:**
+##### Response
+
 ```json
 [
   {
@@ -458,9 +491,11 @@ Returns all blocks (Q&A and HTML content) for a lesson, ordered by their positio
 ```
 
 #### `GET /lessons/:lessonId/status`
+
 Returns lesson completion status.
 
-**Response:**
+##### Response
+
 ```json
 {
   "status": "not_started" | "in_progress" | "completed",
@@ -472,17 +507,21 @@ Returns lesson completion status.
 ### Block Endpoints
 
 #### `GET /knowledge-check-blocks`
+
 Returns all knowledge check blocks (legacy endpoint, maintained for compatibility).
 
 #### `GET /lessons/:lessonId/knowledge-check-blocks`
+
 Returns knowledge check blocks for a specific lesson (legacy endpoint).
 
 ### State Management Endpoints
 
 #### `GET /knowledge-check-blocks/:blockId/state`
+
 Retrieves saved state for a specific block.
 
-**Response:**
+##### Response
+
 ```json
 {
   "selectedAnswerId": "uuid" | null,
@@ -492,14 +531,17 @@ Retrieves saved state for a specific block.
 }
 ```
 
-**Status Codes:**
+##### Status Codes
+
 - `200` - State found
 - `404` - No state saved yet
 
 #### `POST /knowledge-check-blocks/:blockId/state`
+
 Saves state for a specific block.
 
-**Request Body:**
+##### Request Body
+
 ```json
 {
   "selectedAnswerId": "uuid" | null,
@@ -509,7 +551,8 @@ Saves state for a specific block.
 }
 ```
 
-**Response:**
+##### Response
+
 ```json
 {
   "success": true
@@ -517,9 +560,11 @@ Saves state for a specific block.
 ```
 
 #### `GET /lessons/:lessonId/block-states`
+
 Batch fetch all block states for a lesson (optimized endpoint).
 
-**Response:**
+##### Response
+
 ```json
 {
   "blockId1": {
@@ -538,9 +583,11 @@ Batch fetch all block states for a lesson (optimized endpoint).
 ```
 
 #### `DELETE /user-block-states`
+
 Clears all user block states (for development/testing).
 
-**Response:**
+##### Response
+
 ```json
 {
   "success": true,
@@ -555,7 +602,9 @@ Clears all user block states (for development/testing).
 ### Viewing API Responses
 
 #### In Browser
+
 Simply navigate to any endpoint in your browser:
+
 ```
 http://localhost:5001/lessons
 http://localhost:5001/lessons/{lessonId}/blocks
@@ -565,6 +614,7 @@ http://localhost:5001/knowledge-check-blocks
 The browser will show the JSON response. You can use browser extensions like "JSON Formatter" for better readability.
 
 #### Using curl
+
 ```bash
 # Get all lessons
 curl http://localhost:5001/lessons
@@ -580,42 +630,50 @@ curl http://localhost:5001/knowledge-check-blocks/{blockId}/state
 
 #### Quick Commands
 
-**List all tables:**
+##### List all tables
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "\dt"
 ```
 
-**View all lessons:**
+##### View all lessons
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM lessons ORDER BY \"order\";"
 ```
 
-**View all knowledge check blocks:**
+##### View all knowledge check blocks
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM \"knowledgeCheckBlocks\";"
 ```
 
-**View all questions:**
+##### View all questions
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM questions;"
 ```
 
-**View all answers:**
+##### View all answers
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM answers;"
 ```
 
-**View all media:**
+##### View all media
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM media;"
 ```
 
-**View all user block states:**
+##### View all user block states
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM \"userBlockStates\";"
 ```
 
-**View all lesson blocks:**
+##### View all lesson blocks
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres -c "SELECT * FROM \"lessonBlocks\";"
 ```
@@ -623,11 +681,13 @@ docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d po
 #### Interactive PostgreSQL Session
 
 For an interactive session where you can run multiple queries:
+
 ```bash
 docker-compose -f server/docker-compose.yml exec postgres psql -U postgres -d postgres
 ```
 
 Then you can run SQL queries directly:
+
 ```sql
 SELECT * FROM lessons ORDER BY "order";
 SELECT * FROM "knowledgeCheckBlocks";
@@ -645,6 +705,26 @@ SELECT * FROM "lessonBlocks";
 
 The server is configured with `tsx` for TypeScript debugging. You can debug the server using VS Code's debugger.
 
+#### Environment Variable Configuration
+
+**Important:** Before launching the debugger, you must set the `DATABASE_URL` environment variable in your shell or `.env` file. The debugger configuration reads from your environment variables.
+
+**Option A: Set in your shell (temporary)**
+
+```bash
+export DATABASE_URL="postgres://postgres@localhost:7482/postgres"
+```
+
+**Option B: Set in a `.env` file (persistent)**
+
+Create a `.env` file in the `server` directory (or root directory if your environment loader supports it):
+
+```bash
+DATABASE_URL=postgres://postgres@localhost:7482/postgres
+```
+
+**Note:** The `.vscode/launch.json` file uses `${env:DATABASE_URL}` to read from your environment. Make sure the variable is set before starting the debugger, otherwise database connections will fail.
+
 #### Option 1: Launch Server in Debug Mode (Recommended)
 
 1. **Stop your current server** (if running via `npm start` or nodemon)
@@ -657,6 +737,7 @@ The server is configured with `tsx` for TypeScript debugging. You can debug the 
 #### Option 2: Using `debugger` Statement
 
 You can add `debugger;` statements in your code:
+
 ```typescript
 const getLessons = async (req: Request, res: Response) => {
   debugger; // Execution will pause here if debugger is attached
@@ -666,6 +747,7 @@ const getLessons = async (req: Request, res: Response) => {
 ```
 
 **Important:** The `debugger` statement only works when:
+
 - The server is running in debug mode, OR
 - You've attached a debugger to the running process
 
@@ -681,20 +763,25 @@ const getLessons = async (req: Request, res: Response) => {
 
 #### Common Issues
 
-**Why Only One Block?**
+##### Why Only One Block?
+
 The API **does return a list/array** - it just happens to have only one item because the seed data only inserts one `knowledgeCheckBlock` per lesson initially. The response structure is always an array. If you add more blocks to the database, they will all appear in this array.
 
-**CORS Issues:**
+##### CORS Issues
+
 The server includes CORS middleware that allows all origins. If you encounter CORS issues, check that the middleware is properly configured in `server/src/index.ts`.
 
-**Database Connection Issues:**
+##### Database Connection Issues
+
 Ensure Docker containers are running:
+
 ```bash
 cd server
 docker-compose up
 ```
 
 Check container status:
+
 ```bash
 docker-compose ps
 ```
@@ -728,13 +815,15 @@ tech-challenge-Hamlet-Tamaz/
 
 ### Key Files
 
-**Client:**
+#### Client
+
 - `client/src/App.tsx` - Main app component with routing
 - `client/src/pages/Home.tsx` - Home page
 - `client/src/pages/Lesson.tsx` - Lesson page
 - `client/src/services/api.ts` - API service layer
 
-**Server:**
+#### Server
+
 - `server/src/index.ts` - Express server with all endpoints
 - `server/migrations/` - Database schema migrations
 - `server/seeds/initialize.ts` - Seed data
@@ -749,6 +838,7 @@ tech-challenge-Hamlet-Tamaz/
 - **Sidebar Placement**: Placed the expand/collapse caret icon to the right of the section name since the user's mouse typically comes from the right of the menu, making the entire row more visibly clickable.
 - **Pagination**: Showing lesson pagination at top right header as well as top of page body. This location is always visible, even after scrolling.
 - **Home Button**: Kept the home button visible along with the menu and pagination, as it's not always visible when scrolled down if only shown on scroll-up.
+- **Extra Color**: Addd some saddtional color or highlihgt is some minor locaitons.
 
 ### Data Structure
 
@@ -775,12 +865,16 @@ tech-challenge-Hamlet-Tamaz/
 The following features were identified but not implemented due to time constraints:
 
 ### High Priority
+
 - [ ] The creator of the lesson should be able to choose: when a wrong answer is given, should the correct answer be shown or not?
 - [ ] The lesson gets progressively completed as the user scrolls, opens all segments that can be expanded, or answers questions correctly; and it is marked completed when everything is done and they click to move onto the next question.
 - [ ] Add error messages when clicking submit on a block with no answer selected
 - [ ] Add a button at the bottom of every lesson that takes the user to the next lesson
+- [ ] Ensure that all functions especially expensive queries are optimized and run efficient
+- [ ] do a code review, analyze review from CodeRabbit to sensure to major flaws or security risks.
 
 ### Medium Priority
+
 - [ ] Start initial scroll on lesson page a bit low and show the Home button when scrolling up past a certain point
 - [ ] Add ability to have image/icon instead of "RD" initials for author
 - [ ] Add ability to stretch Blocks
@@ -790,13 +884,15 @@ The following features were identified but not implemented due to time constrain
 - [ ] Add smooth transitions everywhere (transition from home to lesson and back)
 
 ### Low Priority / Code Quality
+
 - [ ] Remove menu from home page (if not needed)
 - [ ] Fully convert to SCSS for better CSS organization
 - [ ] Code cleanup; remove any duplicates and move to common location whatever possible
 - [ ] Make sure all the fonts (sizes, weights, etc), margins/spacings, and colors are all accurate
 
 ### Additional Features
-- [ ] Authentication system with user login/logout
+
+- [ ] Authentication system with user login/logout; need to add relevant DB fields
 - [ ] Session management
 - [ ] Dynamic author info from logged-in user
 - [ ] Completion tracking across all courses
@@ -810,6 +906,7 @@ The following features were identified but not implemented due to time constrain
 ## Conclusion
 
 The application is fully functional with all required features implemented:
+
 - ✅ Multiple lessons with knowledge check blocks and HTML content
 - ✅ Full state persistence via database
 - ✅ Responsive design (mobile, tablet, desktop)
