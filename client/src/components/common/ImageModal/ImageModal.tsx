@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import './ImageModal.css'
 
 interface ImageModalProps {
@@ -29,7 +30,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, alt, isOpen, onClose 
 
   if (!isOpen) return null
 
-  return (
+  const modalContent = (
     <div className="image-modal-overlay" onClick={onClose}>
       <button
         className="image-modal-close"
@@ -53,6 +54,8 @@ const ImageModal: React.FC<ImageModalProps> = ({ imageUrl, alt, isOpen, onClose 
       </div>
     </div>
   )
+
+  return createPortal(modalContent, document.body)
 }
 
 export default ImageModal

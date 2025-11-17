@@ -8,7 +8,6 @@
   width: 4rem;
   height: 4rem;
   border-radius: 50%;
-  /* background-color: var(--brand-color); */
   background-color: var(--brand-color-contrast);
   color: white;
   display: flex;

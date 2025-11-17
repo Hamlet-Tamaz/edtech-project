@@ -5,7 +5,6 @@
   bottom: 0;
   width: 28rem;
   background-color: var(--color-background);
-  /* border-right: 1px solid var(--color-theme-transparent); */
   display: flex;
   flex-direction: column;
   z-index: 1000;
@@ -82,7 +81,6 @@
   justify-content: center;
   opacity: 0.8;
   transition: opacity 0.2s;
-  position: relative;
   z-index: 1;
   height: 2.6rem;
   width: 2.6rem;
@@ -100,13 +98,10 @@
   font-size: 1.2rem;
   font-weight: 600;
   color: #fff;
-  /* border-top: 2px solid #fff; */
   z-index: 1;
   width: 100%;
   display: flex;
   flex-direction: column;
-  /* align-items: center; */
-  /* justify-content: center; */
 
   .sidebar-progress-bar-base {
     position: relative;
@@ -244,18 +239,8 @@
   flex-shrink: 0;
 
   &.completed circle{
-    /* color: #5cb85c; */
-    /* color: var(--brand-color); */
     fill: var(--brand-color);
   }
-
-  /* &.in-progress {
-    color: var(--brand-color);
-  }
-
-  &.not-started {
-    color: #e0e0e0;
-  } */
 }
 
 .lesson-progress-tooltip {

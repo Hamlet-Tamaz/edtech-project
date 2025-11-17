@@ -42,12 +42,10 @@ const KnowledgeCheckBlock: React.FC<KnowledgeCheckBlockProps> = ({ block, initia
       setIsCorrect(false)
       setFeedbackShown(false)
     }
+    // Use layout effect or immediate flag clear after state updates
+    isSyncing.current = false
     // Mark as mounted after syncing with initial state
     hasMounted.current = true
-    // Allow a small delay before allowing saves again (to prevent saving during sync)
-    setTimeout(() => {
-      isSyncing.current = false
-    }, 100)
   }, [initialState])
 
   // Create debounced save function (500ms delay for non-critical changes)

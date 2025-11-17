@@ -14,7 +14,10 @@ const LessonHeader: React.FC<LessonHeaderProps> = ({ lesson, totalLessons }) => 
       <div className="lesson-header-pagination">
         Lesson {lesson.order} of {totalLessons}
       </div>
-      <h1 className="lesson-header-title">{lesson.title} 😎</h1>
+      <h1 className="lesson-header-title">
+        {lesson.title}
+        <span role="img" aria-label="cool">😎</span>
+      </h1>
       <AuthorInfo />
     </div>
   )

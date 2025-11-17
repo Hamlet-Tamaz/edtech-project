@@ -18,6 +18,7 @@ const Lesson: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [scrollDirection, setScrollDirection] = useState<'scroll-down' | 'scroll-up'>('scroll-down')
+  const [viewportWidth, setViewportWidth] = useState(window.innerWidth)
 
   // Callback to refresh sidebar status when progress changes
   const handleProgressChange = () => {
@@ -27,7 +28,9 @@ const Lesson: React.FC = () => {
   useEffect(() => {
     // Auto-open sidebar on desktop
     const handleResize = () => {
-      if (window.innerWidth >= 960) {
+      const width = window.innerWidth
+      setViewportWidth(width)
+      if (width >= 960) {
         setSidebarOpen(true)
       } else {
         setSidebarOpen(false)
@@ -88,6 +91,8 @@ const Lesson: React.FC = () => {
     loadLessonData()
   }, [lessonId]) // Only reload when lessonId changes
 
+  const hasMounted = useRef(false)
+
   // Reload block states when refreshTrigger changes (without reloading everything)
   useEffect(() => {
     if (!lessonId || !hasMounted.current) return
@@ -104,8 +109,9 @@ const Lesson: React.FC = () => {
     reloadBlockStates()
   }, [refreshTrigger, lessonId])
 
-  const hasMounted = useRef(false)
-
+  useEffect(() => {
+    hasMounted.current = true
+  }, [])
   useEffect(() => {
     hasMounted.current = true
   }, [])
@@ -161,7 +167,7 @@ const Lesson: React.FC = () => {
         key={location.pathname}
         className={`page-content ${scrollDirection}`}
         style={{
-          marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
+          marginLeft: viewportWidth >= 960 && sidebarOpen ? '28rem' : '0',
           marginTop: '6rem',
           transition: 'margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
         }}

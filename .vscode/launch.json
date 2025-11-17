@@ -33,7 +33,7 @@
             "internalConsoleOptions": "neverOpen",
             "sourceMaps": true,
             "env": {
-                "DATABASE_URL": "postgres://postgres@localhost:7482/postgres"
+                "DATABASE_URL": "${env:DATABASE_URL}"
             }
         },
         {

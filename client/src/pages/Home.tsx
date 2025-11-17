@@ -14,9 +14,6 @@ const Home: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  // Determine scroll direction: going back to home = scroll up
-  const scrollDirection = 'scroll-up'
-
   useEffect(() => {
     // Clear previous lesson order when on home page
     sessionStorage.removeItem('previousLessonOrder')
@@ -116,7 +113,7 @@ const Home: React.FC = () => {
       />
       <main
         key={location.pathname}
-        className={`page-content ${scrollDirection}`}
+        className="page-content scroll-up"
         style={{
           marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
           marginTop: '6rem',

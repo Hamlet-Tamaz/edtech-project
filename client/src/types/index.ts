@@ -46,10 +46,10 @@ export interface HtmlContentBlock {
 }
 
 // Lesson Block types (union of Q&A and HTML content)
-export interface LessonBlock {
-  type: 'qa' | 'html_content'
-  data: KnowledgeCheckBlock | HtmlContentBlock
-}
+export type LessonBlock =
+  | { type: 'qa'; data: KnowledgeCheckBlock }
+  | { type: 'html_content'; data: HtmlContentBlock }
+
 
 // Block State types for state persistence
 export interface BlockState {

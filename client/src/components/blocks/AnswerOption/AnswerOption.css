@@ -3,7 +3,6 @@
   align-items: center;
   gap: 1.5rem;
   padding: 1.4rem 2rem;
-  /* border: 2px solid #ddd; */
   border-radius: 0.4rem;
   cursor: pointer;
   transition: all 0.2s;
@@ -12,7 +11,8 @@
 }
 
 .answer-option:hover:not(.submitted) {
-  border-color: var(--brand-color);
+  /* optional border on hover */
+  /* border: 2px solid var(--brand-color); */
   background-color: #f9f9f9;
 }
 

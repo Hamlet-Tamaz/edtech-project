@@ -23,17 +23,18 @@ const LessonContent: React.FC<LessonContentProps> = ({ blocks, blockStates, onPr
           const blockData = block.data as KnowledgeCheckBlockType
           return (
             <KnowledgeCheckBlock
-              key={blockData.id}
+              key={`qa-${blockData.id}`}
               block={blockData}
               initialState={blockStates[blockData.id] || null}
               onProgressChange={onProgressChange}
             />
           )
         } else if (block.type === 'html_content') {
+          const blockData = block.data as HtmlContentBlockType
           return (
             <HtmlContentBlock
-              key={`html-${index}-${(block.data as HtmlContentBlockType).id}`}
-              block={block.data as HtmlContentBlockType}
+              key={`html-${blockData.id}`}
+              block={blockData}
             />
           )
         }

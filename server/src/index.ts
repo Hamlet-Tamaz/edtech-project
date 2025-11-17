@@ -31,56 +31,64 @@ const sanitizeConfig = {
 }
 
 const getKnowledgeCheckBlocks = async (req: Request, res: Response) => {
-  // Fetch knowledge check blocks with related question and media
-  const knowledgeCheckBlocks = await knex('knowledgeCheckBlocks')
-    .leftJoin('questions', 'knowledgeCheckBlocks.questionId', 'questions.id')
-    .leftJoin('media', 'questions.mediaId', 'media.id')
-    .select(
-      'knowledgeCheckBlocks.id',
-      'knowledgeCheckBlocks.feedback',
-      'questions.id as questionId',
-      'questions.text as questionText',
-      'media.id as mediaId',
-      'media.type as mediaType',
-      'media.url as mediaUrl'
-    )
+  try {
+    // Fetch knowledge check blocks with related question and media
+    const knowledgeCheckBlocks = await knex('knowledgeCheckBlocks')
+      .leftJoin('questions', 'knowledgeCheckBlocks.questionId', 'questions.id')
+      .leftJoin('media', 'questions.mediaId', 'media.id')
+      .select(
+        'knowledgeCheckBlocks.id',
+        'knowledgeCheckBlocks.feedback',
+        'questions.id as questionId',
+        'questions.text as questionText',
+        'media.id as mediaId',
+        'media.type as mediaType',
+        'media.url as mediaUrl'
+      )
 
-  // Fetch all answers for each knowledge check block
-  const answers = await knex('answers')
-    .select('*')
-    .orderBy('pos', 'asc')
+    const blockIds = knowledgeCheckBlocks.map(block => block.id)
 
-  // Group answers by knowledgeCheckBlockId
-  const answersByBlockId = answers.reduce((acc, answer) => {
-    if (!acc[answer.knowledgeCheckBlockId]) {
-      acc[answer.knowledgeCheckBlockId] = []
-    }
-    acc[answer.knowledgeCheckBlockId].push({
-      id: answer.id,
-      text: answer.text,
-      isCorrect: answer.isCorrect,
-      pos: answer.pos,
-    })
-    return acc
-  }, {} as Record<string, Array<{ id: string; text: string; isCorrect: boolean; pos: number }>>)
+    // Fetch answers only for the knowledge check blocks we retrieved
+    const answers = await knex('answers')
+      .whereIn('knowledgeCheckBlockId', blockIds)
+      .select('*')
+      .orderBy('pos', 'asc')
 
-  // Structure the response with nested data
-  const response = knowledgeCheckBlocks.map(block => ({
-    id: block.id,
-    feedback: block.feedback,
-    question: {
-      id: block.questionId,
-      text: block.questionText,
-      media: block.mediaId ? {
-        id: block.mediaId,
-        type: block.mediaType,
-        url: block.mediaUrl,
-      } : null,
-    },
-    answers: answersByBlockId[block.id] || [],
-  }))
+    // Group answers by knowledgeCheckBlockId
+    const answersByBlockId = answers.reduce((acc, answer) => {
+      if (!acc[answer.knowledgeCheckBlockId]) {
+        acc[answer.knowledgeCheckBlockId] = []
+      }
+      acc[answer.knowledgeCheckBlockId].push({
+        id: answer.id,
+        text: answer.text,
+        isCorrect: answer.isCorrect,
+        pos: answer.pos,
+      })
+      return acc
+    }, {} as Record<string, Array<{ id: string; text: string; isCorrect: boolean; pos: number }>>)
 
-  res.send(response)
+    // Structure the response with nested data
+    const response = knowledgeCheckBlocks.map(block => ({
+      id: block.id,
+      feedback: block.feedback,
+      question: {
+        id: block.questionId,
+        text: block.questionText,
+        media: block.mediaId ? {
+          id: block.mediaId,
+          type: block.mediaType,
+          url: block.mediaUrl,
+        } : null,
+      },
+      answers: answersByBlockId[block.id] || [],
+    }))
+
+    res.send(response)
+  } catch (error) {
+    console.error('Error fetching knowledge check blocks:', error)
+    res.status(500).send({ error: 'Failed to fetch knowledge check blocks' })
+  }
 }
 
 // Get all lessons
@@ -352,10 +360,10 @@ const saveBlockState = async (req: Request, res: Response) => {
       await knex('userBlockStates')
         .where('knowledgeCheckBlockId', blockId)
         .update({
-          selectedAnswerId: selectedAnswerId || null,
-          isSubmitted: isSubmitted || false,
-          isCorrect: isCorrect || false,
-          feedbackShown: feedbackShown || false,
+          selectedAnswerId: selectedAnswerId ?? null,
+          isSubmitted: isSubmitted ?? false,
+          isCorrect: isCorrect ?? false,
+          feedbackShown: feedbackShown ?? false,
           updatedAt: knex.fn.now(),
         })
     } else {
@@ -363,10 +371,10 @@ const saveBlockState = async (req: Request, res: Response) => {
       await knex('userBlockStates').insert({
         id: uuidv4(),
         knowledgeCheckBlockId: blockId,
-        selectedAnswerId: selectedAnswerId || null,
-        isSubmitted: isSubmitted || false,
-        isCorrect: isCorrect || false,
-        feedbackShown: feedbackShown || false,
+        selectedAnswerId: selectedAnswerId ?? null,
+        isSubmitted: isSubmitted ?? false,
+        isCorrect: isCorrect ?? false,
+        feedbackShown: feedbackShown ?? false,
       })
     }
 
@@ -385,7 +393,18 @@ app.use(express.json())
 
 // CORS middleware - must be before routes
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*')
+  // Get allowed origins from environment variable, default to localhost:3000 for dev
+  const allowedOrigins = process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
+    : ['http://localhost:3000']
+
+  const origin = req.headers.origin
+
+  // Only set Access-Control-Allow-Origin if origin matches allowed list
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+  }
+
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
 
@@ -423,7 +442,6 @@ const getLessonBlockStates = async (req: Request, res: Response) => {
       .select('blockId')
 
     if (lessonBlocks.length === 0) {
-      res.setHeader('Access-Control-Allow-Origin', '*')
       res.json({})
       return
     }

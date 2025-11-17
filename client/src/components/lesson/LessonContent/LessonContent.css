@@ -3,15 +3,7 @@
   flex-direction: column;
   align-items: center;
   padding-bottom: 9.5rem;
-  /* max-width: 76rem;
-  margin: 0 auto 9.5rem;
-  padding: 4rem 2rem; */
 }
-/* .lesson-content {
-  max-width: 76rem;
-  margin: 0 auto 9.5rem;
-  padding: 4rem 2rem;
-} */
 
 .lesson-intro-cover {
   background-image: url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1200&h=600&fit=crop');
@@ -52,8 +44,6 @@
   background-color: var(--color-background);
   padding: 3rem;
   border-radius: 0.8rem;
-  /* border: 1px solid var(--color-theme-transparent);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06); */
   margin-bottom: 3rem;
   font-size: 1.7rem;
   line-height: 1.7;
@@ -109,11 +99,7 @@
   border: none;
   background: #fff;
   height: .5rem;
-  /* margin-block: auto; */
-  /* margin-inline: auto; */
   width: 7.6rem;
-  /* margin: 0; */
-  /* margin-right: auto; */
   margin: 3rem auto 3rem 6.5rem;
 }
 
@@ -130,14 +116,10 @@
 
 .conclusion-text {
   font-size: 3.2rem;
-  /* color: var(--color-theme); */
-  /* font-style: italic; */
   margin: 0;
   font-weight: 200;
-  /* font-family: var(--font-family-special); */
 }
 
-/* .html-content-block, */
 .knowledge-check-block-wrapper {
   width: 100%;
 }
@@ -148,7 +130,6 @@
 
 .knowledge-check-block {
   max-width: 920px;
-  /* padding: 0 5.6rem; */
   padding-block: 3.4rem;
   padding-inline: 2.6rem;
   margin-inline: 3rem;

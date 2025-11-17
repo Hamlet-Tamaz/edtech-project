@@ -67,7 +67,7 @@ const HomePage: React.FC<HomePageProps> = ({ lessons, lessonStatuses }) => {
       <div className="home-content">
         <div className="home-welcome">
           <p>Hello! Welcome to this mini <a href="https://rise.com" target="_blank" rel="noopener noreferrer">Rise</a> course.</p>
-          <p>Below is a sample lesson containing the knowledge check block.</p>
+          <p>Below is a sample lessons containing the knowledge check block, and also my additions.</p>
           <p>We hope you enjoy working on this, and please reach out with any questions you may have — we're here to help and love collaboration!</p>
         </div>
 

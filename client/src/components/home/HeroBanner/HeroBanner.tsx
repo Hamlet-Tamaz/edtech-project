@@ -22,7 +22,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ firstLessonId }) => {
         <div className="hero-banner-content">
           <div className="hero-content-left">
             <AuthorInfo className="hero-author" />
-            <h1 className="hero-title">Rise Developer Challenge V2</h1>
+            <h1 className="hero-title">Rise Developer Challenge - Hamlet Tamazian</h1>
             <button
               className="hero-resume-btn"
               onClick={handleResumeClick}

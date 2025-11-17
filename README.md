@@ -844,6 +844,8 @@ tech-challenge-Hamlet-Tamaz/
 
 - **Lesson Organization**: Presumed that the lesson builder tool would be used to generate various, dynamic pages. Added variability with sections and section ordering.
 - **Block Reusability**: The first 3 lessons have the same questions which get dynamically referenced regardless of where you fill it in. This is intentional and demonstrates how blocks can be reused across lessons. To have same questions in different sections that don't link, simply give them different IDs.
+- Migrations aren't intedndd for production use, but instead made to easily spin up and recreate this challenge.
+- No table for courses, so we only have one course with a hard-coded name.
 
 ### Implementation Approach
 

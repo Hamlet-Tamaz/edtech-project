@@ -336,7 +336,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons, refreshTrig
                   >
                     <div className="sidebar-lesson-content">
                       <span className="sidebar-lesson-icon">☰</span>
-                      <span className="sidebar-lesson-title">{lesson.title} 😎</span>
+                      <span className="sidebar-lesson-title">{lesson.title}</span>
                     </div>
                     {renderProgressCircle(lesson.id)}
                   </Link>

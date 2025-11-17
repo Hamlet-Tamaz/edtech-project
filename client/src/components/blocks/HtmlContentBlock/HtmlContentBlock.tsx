@@ -22,6 +22,10 @@ const HtmlContentBlock: React.FC<HtmlContentBlockProps> = ({ block }) => {
     images.forEach((img) => {
       // Add zoom-in cursor class
       img.classList.add('html-content-image')
+      // Make keyboard accessible
+      img.setAttribute('tabindex', '0')
+      img.setAttribute('role', 'button')
+      img.setAttribute('aria-label', `View ${img.alt || 'image'} in full size`)
 
       // Add click handler
       const handleClick = (e: Event) => {
@@ -33,10 +37,24 @@ const HtmlContentBlock: React.FC<HtmlContentBlockProps> = ({ block }) => {
         setIsModalOpen(true)
       }
 
+      // Add keyboard handler
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          e.stopPropagation()
+          const target = e.target as HTMLImageElement
+          setModalImageUrl(target.src)
+          setModalImageAlt(target.alt || 'Image')
+          setIsModalOpen(true)
+        }
+      }
+
       img.addEventListener('click', handleClick)
+      img.addEventListener('keydown', handleKeyDown)
 
       cleanupFunctions.push(() => {
         img.removeEventListener('click', handleClick)
+        img.removeEventListener('keydown', handleKeyDown)
       })
     })
 

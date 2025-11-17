@@ -1,7 +1,3 @@
-.html-content-block {
-  /* Container for HTML content blocks */
-}
-
 /* The CSS classes for lesson-intro-cover, lesson-description, etc. are already defined in LessonContent.css */
 /* This component renders HTML that uses those existing styles */
 
@@ -16,7 +12,5 @@
 }
 
 .html-content-block-inner > *:not(.wide-cover) {
-  /* padding-block: 3.4rem; */
   padding-inline: 8rem;
-  /* margin-inline: 3rem; */
 }
