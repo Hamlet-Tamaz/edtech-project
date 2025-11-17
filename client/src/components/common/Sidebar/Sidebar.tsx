@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { fetchLessonStatus } from '../../../services/api'
 import type { Lesson } from '../../../types'
@@ -15,6 +16,117 @@ interface GroupedLessons {
   section: string
   sectionOrder: number
   lessons: Lesson[]
+}
+
+interface ProgressCircleProps {
+  status: 'not_started' | 'in_progress' | 'completed' | undefined
+  progress: number
+  tooltipText: string
+}
+
+const ProgressCircle: React.FC<ProgressCircleProps> = ({ status, progress, tooltipText }) => {
+  const wrapperRef = useRef<HTMLSpanElement>(null)
+  const [tooltipPosition, setTooltipPosition] = useState<{ left: number; top: number } | null>(null)
+
+  const handleMouseEnter = () => {
+    if (wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect()
+      setTooltipPosition({
+        left: rect.right + 12,
+        top: rect.top + rect.height / 2
+      })
+    }
+  }
+
+  const handleMouseLeave = () => {
+    setTooltipPosition(null)
+  }
+
+  const tooltip = tooltipPosition && createPortal(
+    <span
+      className="lesson-progress-tooltip"
+      style={{
+        left: `${tooltipPosition.left}px`,
+        top: `${tooltipPosition.top}px`,
+        transform: 'translateY(-50%)'
+      }}
+    >
+      {tooltipText}
+    </span>,
+    document.body
+  )
+
+  if (status === 'completed') {
+    return (
+      <>
+        <span
+          className="lesson-progress-icon-wrapper"
+          ref={wrapperRef}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
+          <span className="lesson-progress-icon completed">
+            <svg width="20" height="20" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="10"/>
+              <path d="M6 10l3 3 5-6" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </span>
+        </span>
+        {tooltip}
+      </>
+    )
+  } else if (status === 'in_progress') {
+    const circumference = 2 * Math.PI * 9
+    const offset = circumference - (progress / 100) * circumference
+
+    return (
+      <>
+        <span
+          className="lesson-progress-icon-wrapper"
+          ref={wrapperRef}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
+          <span className="lesson-progress-icon in-progress">
+            <svg width="20" height="20" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="9" fill="none" stroke="#e0e0e0" strokeWidth="2"/>
+              <circle
+                cx="10"
+                cy="10"
+                r="9"
+                fill="none"
+                stroke="var(--brand-color)"
+                strokeWidth="2"
+                strokeDasharray={circumference}
+                strokeDashoffset={offset}
+                strokeLinecap="round"
+                transform="rotate(-90 10 10)"
+              />
+            </svg>
+          </span>
+        </span>
+        {tooltip}
+      </>
+    )
+  } else {
+    return (
+      <>
+        <span
+          className="lesson-progress-icon-wrapper"
+          ref={wrapperRef}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
+          <span className="lesson-progress-icon not-started">
+            <svg width="20" height="20" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="9" fill="none" stroke="#e0e0e0" strokeWidth="2"/>
+            </svg>
+          </span>
+        </span>
+        {tooltip}
+      </>
+    )
+  }
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons, refreshTrigger = 0 }) => {
@@ -129,51 +241,33 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons, refreshTrig
 
   const groupedLessons = groupLessonsBySection()
 
+  const formatStatus = (status: 'not_started' | 'in_progress' | 'completed' | undefined): string => {
+    if (!status) return 'Not Started'
+    switch (status) {
+      case 'not_started':
+        return 'Not Started'
+      case 'in_progress':
+        return 'In Progress'
+      case 'completed':
+        return 'Completed'
+      default:
+        return 'Not Started'
+    }
+  }
+
   const renderProgressCircle = (lessonId: string) => {
     const status = lessonStatuses[lessonId]?.status
     const progress = getLessonProgress(lessonId)
+    const statusText = formatStatus(status)
+    const tooltipText = `${statusText} - ${progress}%`
 
-    if (status === 'completed') {
-      return (
-        <span className="lesson-progress-icon completed">
-          <svg width="20" height="20" viewBox="0 0 20 20">
-            <circle cx="10" cy="10" r="10"/>
-            <path d="M6 10l3 3 5-6" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </span>
-      )
-    } else if (status === 'in_progress') {
-      const circumference = 2 * Math.PI * 9
-      const offset = circumference - (progress / 100) * circumference
-
-      return (
-        <span className="lesson-progress-icon in-progress">
-          <svg width="20" height="20" viewBox="0 0 20 20">
-            <circle cx="10" cy="10" r="9" fill="none" stroke="#e0e0e0" strokeWidth="2"/>
-            <circle
-              cx="10"
-              cy="10"
-              r="9"
-              fill="none"
-              stroke="var(--brand-color)"
-              strokeWidth="2"
-              strokeDasharray={circumference}
-              strokeDashoffset={offset}
-              strokeLinecap="round"
-              transform="rotate(-90 10 10)"
-            />
-          </svg>
-        </span>
-      )
-    } else {
-      return (
-        <span className="lesson-progress-icon not-started">
-          <svg width="20" height="20" viewBox="0 0 20 20">
-            <circle cx="10" cy="10" r="9" fill="none" stroke="#e0e0e0" strokeWidth="2"/>
-          </svg>
-        </span>
-      )
-    }
+    return (
+      <ProgressCircle
+        status={status}
+        progress={progress}
+        tooltipText={tooltipText}
+      />
+    )
   }
 
   return (

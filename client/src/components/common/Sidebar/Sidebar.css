@@ -138,7 +138,7 @@
 
 .sidebar-section {
   margin-bottom: 0.5rem;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .sidebar-section-header {
@@ -181,7 +181,7 @@
 .sidebar-section-lessons {
   max-height: 3000px;
   opacity: 1;
-  overflow: hidden;
+  overflow: visible;
   transform: scaleY(1);
   transform-origin: top;
   transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1),
@@ -213,6 +213,8 @@
   border-left: 0.4rem solid transparent;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
+  position: relative;
+  overflow: visible;
 }
 
 .sidebar-lesson:hover {
@@ -223,6 +225,16 @@
 .sidebar-lesson.active {
   background-color: var(--color-theme-tint);
   border-left-color: var(--brand-color);
+}
+
+.lesson-progress-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+  z-index: 1;
 }
 
 .lesson-progress-icon {
@@ -244,6 +256,34 @@
   &.not-started {
     color: #e0e0e0;
   } */
+}
+
+.lesson-progress-tooltip {
+  position: fixed;
+  background-color: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 0.6rem 1rem;
+  border-radius: 0.4rem;
+  font-size: 1.2rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.lesson-progress-tooltip::after {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 6px solid transparent;
+  border-right-color: rgba(0, 0, 0, 0.9);
+}
+
+.lesson-progress-icon-wrapper:hover .lesson-progress-tooltip {
+  opacity: 1;
 }
 
 .sidebar-lesson-content {
