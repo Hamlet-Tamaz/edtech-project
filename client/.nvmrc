@@ -1,1 +1,16 @@
-20.14.0
+# Original version (had conflicts mentioned below)
+# 20.14.0
+
+# ➜  client git:(main) ✗ npm audit fix
+# npm warn EBADENGINE Unsupported engine {
+# npm warn EBADENGINE   package: '@vitejs/plugin-react@5.0.4',
+# npm warn EBADENGINE   required: { node: '^20.19.0 || >=22.12.0' },
+# npm warn EBADENGINE   current: { node: 'v20.14.0', npm: '10.7.0' }
+# npm warn EBADENGINE }
+# npm warn EBADENGINE Unsupported engine {
+# npm warn EBADENGINE   package: 'vite@7.1.11',
+# npm warn EBADENGINE   required: { node: '^20.19.0 || >=22.12.0' },
+# npm warn EBADENGINE   current: { node: 'v20.14.0', npm: '10.7.0' }
+
+# I added this to align version requirements
+20.19.0

@@ -7,8 +7,8 @@
     "start": "nodemon",
     "db:migrate": "knex migrate:latest",
     "db:seed": "knex seed:run",
-    "setup": "yarn db:migrate && yarn db:seed",
-    "start:cold": "/service/wait-for-it.sh postgres:5432 -t 300 && yarn setup && yarn start"
+    "setup": "npm run db:migrate && npm run db:seed",
+    "start:cold": "/service/wait-for-it.sh postgres:5432 -t 300 && npm run setup && npm start"
   },
   "dependencies": {
     "express": "^5.1.0",

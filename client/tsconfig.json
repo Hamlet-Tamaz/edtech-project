@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
+    "composite": true,
     "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
     "module": "esnext",
     "moduleResolution": "bundler",
@@ -8,7 +10,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "types": ["vite/client"]
+    "types": ["node", "vite/client"]
   },
-  "include": ["src"]
+  "include": ["src", "vite.config.ts"]
 }

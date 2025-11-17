@@ -1,4 +1,8 @@
 {
+  "compilerOptions": {
+    "forceConsistentCasingInFileNames": true,
+    "strict": true
+  },
   "references": [
     { "path": "./client" },
     { "path": "./server" }

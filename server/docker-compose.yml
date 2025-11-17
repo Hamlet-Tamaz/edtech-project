@@ -1,13 +1,13 @@
 services:
   app:
     build: .
-    # command: 'yarn start'
+    # command: 'npm start'
     ports:
       - '5001:5001'
     volumes:
       - './src:/service/src'
       - './package.json:/service/package.json'
-      - './yarn.lock:/service/yarn.lock'
+      - './package-lock.json:/service/package-lock.json'
     depends_on:
       - postgres
     environment:
