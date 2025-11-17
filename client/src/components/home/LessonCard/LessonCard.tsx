@@ -53,7 +53,7 @@ const LessonCard: React.FC<LessonCardProps> = ({ lesson, status }) => {
     <Link to={`/lessons/${lesson.id}`} className="lesson-card">
       <div className="lesson-card-content">
         <span className="lesson-card-icon">☰</span>
-        <span className="lesson-card-title">{lesson.title} 😎</span>
+        <span className="lesson-card-title">{lesson.title}</span>
       </div>
       {renderStatusIcon()}
     </Link>

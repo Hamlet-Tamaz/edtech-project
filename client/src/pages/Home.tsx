@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { fetchLessons, fetchLessonStatus } from '../services/api'
 import HomePage from '../components/home/HomePage'
-import Sidebar from '../components/common/Sidebar'
-import Header from '../components/common/Header'
 import type { Lesson } from '../types'
 
 const Home: React.FC = () => {
@@ -12,27 +10,10 @@ const Home: React.FC = () => {
   const [lessonStatuses, setLessonStatuses] = useState<Record<string, 'not_started' | 'in_progress' | 'completed'>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => {
     // Clear previous lesson order when on home page
     sessionStorage.removeItem('previousLessonOrder')
-  }, [])
-
-  useEffect(() => {
-    // Auto-open sidebar on desktop
-    const handleResize = () => {
-      if (window.innerWidth >= 960) {
-        setSidebarOpen(true)
-      } else {
-        setSidebarOpen(false)
-      }
-    }
-
-    handleResize()
-    window.addEventListener('resize', handleResize)
-
-    return () => window.removeEventListener('resize', handleResize)
   }, [])
 
   useEffect(() => {
@@ -66,10 +47,6 @@ const Home: React.FC = () => {
     loadLessons()
   }, [])
 
-  const toggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen)
-  }
-
   if (loading) {
     return (
       <div style={{
@@ -100,29 +77,12 @@ const Home: React.FC = () => {
   }
 
   return (
-    <>
-      <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        lessons={lessons}
-      />
-      <Header
-        onMenuClick={toggleSidebar}
-        showBackButton={false}
-        sidebarOpen={sidebarOpen}
-      />
-      <main
-        key={location.pathname}
-        className="page-content scroll-up"
-        style={{
-          marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
-          marginTop: '6rem',
-          transition: 'margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
-        }}
-      >
-        <HomePage lessons={lessons} lessonStatuses={lessonStatuses} />
-      </main>
-    </>
+    <main
+      key={location.pathname}
+      className="page-content scroll-up"
+    >
+      <HomePage lessons={lessons} lessonStatuses={lessonStatuses} />
+    </main>
   )
 }
 

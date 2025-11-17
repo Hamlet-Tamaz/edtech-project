@@ -21,6 +21,7 @@
 
 .home-welcome p {
   margin: 0 0 1.5rem 0;
+  font-family: var(--font-family-special);
 }
 
 .home-welcome p:last-child {
@@ -47,6 +48,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  padding: 3rem;
 }
 
 .home-section-title {
@@ -82,13 +84,17 @@
 
 /* Responsive adjustments */
 @media (max-width: 640px) {
+  /* .home-section {
+    padding: 3rem
+  } */
+
   .home-content {
     padding: 3rem 1.5rem;
   }
 
   .home-welcome {
     padding: 2rem;
-    font-size: 1.4rem;
+    font-size: 1.6rem;
   }
 
   .home-lessons {

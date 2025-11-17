@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './Header.css'
 
@@ -16,6 +16,27 @@ const Header: React.FC<HeaderProps> = ({
   sidebarOpen = false
 }) => {
   const isDesktop = window.innerWidth >= 960
+  const [showPagination, setShowPagination] = useState(false)
+
+  useEffect(() => {
+    // Only add scroll listener if pagination exists (i.e., on lesson pages)
+    if (!pagination) return
+
+    const handleScroll = () => {
+      const scrollY = window.scrollY || document.documentElement.scrollTop
+      // Show pagination when scrolled down, hide when at top
+      setShowPagination(scrollY > 0)
+    }
+
+    // Check initial scroll position
+    handleScroll()
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [pagination])
 
   return (
     <header
@@ -46,7 +67,9 @@ const Header: React.FC<HeaderProps> = ({
         )}
 
         {pagination && (
-          <span className="header-pagination">{pagination}</span>
+          <span className={`header-pagination ${showPagination ? 'visible' : 'hidden'}`}>
+            {pagination}
+          </span>
         )}
       </div>
     </header>

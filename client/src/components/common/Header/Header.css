@@ -80,6 +80,20 @@
   font-size: 1.4rem;
   color: var(--color-theme);
   margin-left: auto;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+  transform: translateY(0);
+}
+
+.header-pagination.hidden {
+  opacity: 0;
+  transform: translateY(-0.5rem);
+  pointer-events: none;
+}
+
+.header-pagination.visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Header position adjusted via inline styles based on sidebar state */
@@ -91,9 +105,9 @@
     gap: 1.5rem;
   }
 
-  .header-back span {
+  /* .header-back span {
     display: none;
-  }
+  } */
 
   .header-pagination {
     font-size: 1.2rem;
