@@ -80,7 +80,6 @@ const getKnowledgeCheckBlocks = async (req: Request, res: Response) => {
     answers: answersByBlockId[block.id] || [],
   }))
 
-  res.setHeader('Access-Control-Allow-Origin', '*')
   res.send(response)
 }
 
@@ -88,10 +87,9 @@ const getKnowledgeCheckBlocks = async (req: Request, res: Response) => {
 const getLessons = async (req: Request, res: Response) => {
   try {
     const lessons = await knex('lessons')
-      .select('id', 'title', 'order')
+      .select('id', 'title', 'order', 'section', 'sectionOrder')
       .orderBy('order', 'asc')
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.json(lessons)
   } catch (error) {
     console.error('Error fetching lessons:', error)
@@ -104,7 +102,7 @@ const getLesson = async (req: Request, res: Response) => {
   try {
     const { lessonId } = req.params
     const lesson = await knex('lessons')
-      .select('id', 'title', 'order')
+      .select('id', 'title', 'order', 'section', 'sectionOrder')
       .where('id', lessonId)
       .first()
 
@@ -113,7 +111,6 @@ const getLesson = async (req: Request, res: Response) => {
       return
     }
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.json(lesson)
   } catch (error) {
     console.error('Error fetching lesson:', error)
@@ -133,7 +130,6 @@ const getLessonKnowledgeCheckBlocks = async (req: Request, res: Response) => {
       .orderBy('order', 'asc')
 
     if (lessonBlocks.length === 0) {
-      res.setHeader('Access-Control-Allow-Origin', '*')
       res.json([])
       return
     }
@@ -196,7 +192,6 @@ const getLessonKnowledgeCheckBlocks = async (req: Request, res: Response) => {
       response.find(block => block.id === lb.knowledgeCheckBlockId)
     ).filter(Boolean)
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.json(orderedResponse)
   } catch (error) {
     console.error('Error fetching lesson knowledge check blocks:', error)
@@ -215,7 +210,6 @@ const getLessonBlocks = async (req: Request, res: Response) => {
       .orderBy('order', 'asc')
 
     if (blockRefs.length === 0) {
-      res.setHeader('Access-Control-Allow-Origin', '*')
       res.json([])
       return
     }
@@ -313,7 +307,6 @@ const getLessonBlocks = async (req: Request, res: Response) => {
       }
     })
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.json(blocks)
   } catch (error) {
     console.error('Error fetching lesson blocks:', error)
@@ -336,7 +329,6 @@ const getBlockState = async (req: Request, res: Response) => {
       return
     }
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.json(state)
   } catch (error) {
     console.error('Error fetching block state:', error)
@@ -378,7 +370,6 @@ const saveBlockState = async (req: Request, res: Response) => {
       })
     }
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.status(200).json({ success: true })
   } catch (error) {
     console.error('Error saving block state:', error)
@@ -391,6 +382,21 @@ const port = 5001
 
 app.use(morgan('dev'))
 app.use(express.json())
+
+// CORS middleware - must be before routes
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+
+  // Handle preflight requests
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200)
+    return
+  }
+
+  next()
+})
 
 // Existing endpoint
 app.get('/knowledge-check-blocks', getKnowledgeCheckBlocks)
@@ -405,6 +411,63 @@ app.get('/lessons/:lessonId/blocks', getLessonBlocks)
 app.get('/knowledge-check-blocks/:blockId/state', getBlockState)
 app.post('/knowledge-check-blocks/:blockId/state', saveBlockState)
 
+// Get all block states for a lesson (batch endpoint)
+const getLessonBlockStates = async (req: Request, res: Response) => {
+  try {
+    const { lessonId } = req.params
+
+    // Get all Q&A blocks for this lesson (not HTML content blocks)
+    const lessonBlocks = await knex('lessonBlocks')
+      .where('lessonId', lessonId)
+      .where('blockType', 'qa')
+      .select('blockId')
+
+    if (lessonBlocks.length === 0) {
+      res.setHeader('Access-Control-Allow-Origin', '*')
+      res.json({})
+      return
+    }
+
+    const blockIds = lessonBlocks.map(lb => lb.blockId)
+
+    // Get states for all Q&A blocks in this lesson
+    const states = await knex('userBlockStates')
+      .whereIn('knowledgeCheckBlockId', blockIds)
+      .select('knowledgeCheckBlockId', 'selectedAnswerId', 'isSubmitted', 'isCorrect', 'feedbackShown')
+
+    // Convert array to object keyed by block ID for easy lookup
+    const statesMap = states.reduce((acc, state) => {
+      acc[state.knowledgeCheckBlockId] = {
+        selectedAnswerId: state.selectedAnswerId,
+        isSubmitted: state.isSubmitted,
+        isCorrect: state.isCorrect,
+        feedbackShown: state.feedbackShown,
+      }
+      return acc
+    }, {} as Record<string, { selectedAnswerId: string | null; isSubmitted: boolean; isCorrect: boolean; feedbackShown: boolean }>)
+
+    res.json(statesMap)
+  } catch (error) {
+    console.error('Error fetching lesson block states:', error)
+    res.status(500).json({ error: 'Failed to fetch lesson block states' })
+  }
+}
+
+app.get('/lessons/:lessonId/block-states', getLessonBlockStates)
+
+// Clear all user block states (for development/testing)
+const clearAllBlockStates = async (req: Request, res: Response) => {
+  try {
+    await knex('userBlockStates').del()
+    res.json({ success: true, message: 'All user block states cleared' })
+  } catch (error) {
+    console.error('Error clearing block states:', error)
+    res.status(500).json({ error: 'Failed to clear block states' })
+  }
+}
+
+app.delete('/user-block-states', clearAllBlockStates)
+
 // Get lesson completion status
 const getLessonStatus = async (req: Request, res: Response) => {
   try {
@@ -417,7 +480,6 @@ const getLessonStatus = async (req: Request, res: Response) => {
       .select('blockId')
 
     if (lessonBlocks.length === 0) {
-      res.setHeader('Access-Control-Allow-Origin', '*')
       res.json({ status: 'not_started', completedCount: 0, totalCount: 0 })
       return
     }
@@ -441,7 +503,6 @@ const getLessonStatus = async (req: Request, res: Response) => {
       status = 'in_progress'
     }
 
-    res.setHeader('Access-Control-Allow-Origin', '*')
     res.json({
       status,
       completedCount: completedBlocks,

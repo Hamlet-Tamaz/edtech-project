@@ -1,6 +1,7 @@
 .home-page {
   min-height: 100vh;
-  background-color: var(--color-theme-tint);
+  /* background-color: var(--color-theme-tint); */
+  background-color: #fff;
 }
 
 .home-content {
@@ -13,8 +14,8 @@
   background-color: var(--color-background);
   padding: 3rem;
   border-radius: 0.8rem;
-  border: 1px solid var(--color-theme-transparent);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  /* border: 1px solid var(--color-theme-transparent); */
+  /* box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06); */
   margin-bottom: 3rem;
   font-size: 1.6rem;
   line-height: 1.8;
@@ -42,7 +43,50 @@
 .home-lessons {
   display: flex;
   flex-direction: column;
+  gap: 3rem;
+}
+
+.home-section {
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
+}
+
+.home-section-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-header-text);
+  margin: 0;
+  padding: 0;
+}
+
+.home-section-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Staggered animation for lesson cards */
+.home-section-lessons > * {
+  animation: slideInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.home-section-lessons > *:nth-child(1) { animation-delay: 0.05s; }
+.home-section-lessons > *:nth-child(2) { animation-delay: 0.1s; }
+.home-section-lessons > *:nth-child(3) { animation-delay: 0.15s; }
+.home-section-lessons > *:nth-child(4) { animation-delay: 0.2s; }
+.home-section-lessons > *:nth-child(5) { animation-delay: 0.25s; }
+.home-section-lessons > *:nth-child(6) { animation-delay: 0.3s; }
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Responsive adjustments */

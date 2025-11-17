@@ -19,6 +19,44 @@ async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 /**
+ * Retry a function with exponential backoff
+ * @param fn The function to retry
+ * @param maxRetries Maximum number of retry attempts (default: 3)
+ * @param baseDelay Base delay in milliseconds (default: 100)
+ * @returns The result of the function
+ */
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxRetries = 3,
+  baseDelay = 100
+): Promise<T> {
+  let lastError: Error | null = null
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn()
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error))
+
+      // Don't retry on the last attempt
+      if (attempt === maxRetries) {
+        break
+      }
+
+      // Calculate exponential backoff delay: baseDelay * 2^attempt
+      const delay = baseDelay * Math.pow(2, attempt)
+      console.warn(`Retry attempt ${attempt + 1}/${maxRetries} after ${delay}ms:`, lastError.message)
+
+      // Wait before retrying
+      await new Promise(resolve => setTimeout(resolve, delay))
+    }
+  }
+
+  // If we got here, all retries failed
+  throw lastError || new Error('Operation failed after retries')
+}
+
+/**
  * Fetch all lessons
  */
 export async function fetchLessons(): Promise<Lesson[]> {
@@ -78,20 +116,36 @@ export async function fetchBlockState(blockId: string): Promise<BlockState | nul
 }
 
 /**
- * Save state for a specific knowledge check block
+ * Save state for a specific knowledge check block with retry logic
  */
 export async function saveBlockState(blockId: string, state: BlockState): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/knowledge-check-blocks/${blockId}/state`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(state),
-  })
+  return retryWithBackoff(async () => {
+    const response = await fetch(`${API_BASE_URL}/knowledge-check-blocks/${blockId}/state`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(state),
+    })
 
-  if (!response.ok) {
-    const errorText = await response.text()
-    throw new Error(`Failed to save block state (${response.status}): ${errorText}`)
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`Failed to save block state (${response.status}): ${errorText}`)
+    }
+  })
+}
+
+/**
+ * Fetch all block states for a lesson (batch fetch)
+ */
+export async function fetchAllBlockStates(lessonId: string): Promise<Record<string, BlockState>> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/block-states`)
+    return handleResponse<Record<string, BlockState>>(response)
+  } catch (error) {
+    console.error('Error fetching all block states:', error)
+    // Return empty object if fetch fails
+    return {}
   }
 }
 

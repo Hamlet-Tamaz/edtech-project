@@ -31,7 +31,8 @@
 
 .hero-content-left {
   text-align: left;
-  max-width: 50rem;
+  width: 55vw;
+  margin: 0 auto;
 }
 
 .hero-author {

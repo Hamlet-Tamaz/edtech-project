@@ -35,6 +35,8 @@ export interface Lesson {
   id: string
   title: string
   order: number
+  section: string | null
+  sectionOrder: number | null
 }
 
 // HTML Content Block types

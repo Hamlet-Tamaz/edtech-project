@@ -1,19 +1,28 @@
-import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { fetchLessons, fetchLesson, fetchLessonBlocks } from '../services/api'
+import React, { useEffect, useState, useRef } from 'react'
+import { useParams, useLocation } from 'react-router-dom'
+import { fetchLessons, fetchLesson, fetchLessonBlocks, fetchAllBlockStates } from '../services/api'
 import LessonPage from '../components/lesson/LessonPage'
 import Sidebar from '../components/common/Sidebar'
 import Header from '../components/common/Header'
-import type { Lesson as LessonType, LessonBlock } from '../types'
+import type { Lesson as LessonType, LessonBlock, BlockState } from '../types'
 
 const Lesson: React.FC = () => {
   const { lessonId } = useParams<{ lessonId: string }>()
+  const location = useLocation()
   const [lesson, setLesson] = useState<LessonType | null>(null)
   const [lessons, setLessons] = useState<LessonType[]>([])
   const [blocks, setBlocks] = useState<LessonBlock[]>([])
+  const [blockStates, setBlockStates] = useState<Record<string, BlockState>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [scrollDirection, setScrollDirection] = useState<'scroll-down' | 'scroll-up'>('scroll-down')
+
+  // Callback to refresh sidebar status when progress changes
+  const handleProgressChange = () => {
+    setRefreshTrigger(prev => prev + 1)
+  }
 
   useEffect(() => {
     // Auto-open sidebar on desktop
@@ -40,15 +49,34 @@ const Lesson: React.FC = () => {
       }
 
       try {
-        const [lessonData, lessonsData, blocksData] = await Promise.all([
+        const [lessonData, lessonsData, blocksData, statesData] = await Promise.all([
           fetchLesson(lessonId),
           fetchLessons(),
           fetchLessonBlocks(lessonId),
+          fetchAllBlockStates(lessonId),
         ])
+
+        // Determine scroll direction based on previous lesson
+        const previousOrder = sessionStorage.getItem('previousLessonOrder')
+        const currentOrder = lessonData.order
+
+        if (previousOrder) {
+          const prevOrder = parseInt(previousOrder, 10)
+          // If going to a later lesson (higher order), scroll down
+          // If going to an earlier lesson (lower order), scroll up
+          setScrollDirection(currentOrder > prevOrder ? 'scroll-down' : 'scroll-up')
+        } else {
+          // Coming from home page, scroll down
+          setScrollDirection('scroll-down')
+        }
+
+        // Store current lesson order for next navigation
+        sessionStorage.setItem('previousLessonOrder', currentOrder.toString())
 
         setLesson(lessonData)
         setLessons(lessonsData)
         setBlocks(blocksData)
+        setBlockStates(statesData)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load lesson')
         console.error('Error loading lesson:', err)
@@ -58,7 +86,29 @@ const Lesson: React.FC = () => {
     }
 
     loadLessonData()
-  }, [lessonId])
+  }, [lessonId]) // Only reload when lessonId changes
+
+  // Reload block states when refreshTrigger changes (without reloading everything)
+  useEffect(() => {
+    if (!lessonId || !hasMounted.current) return
+
+    const reloadBlockStates = async () => {
+      try {
+        const statesData = await fetchAllBlockStates(lessonId)
+        setBlockStates(statesData)
+      } catch (err) {
+        console.error('Error reloading block states:', err)
+      }
+    }
+
+    reloadBlockStates()
+  }, [refreshTrigger, lessonId])
+
+  const hasMounted = useRef(false)
+
+  useEffect(() => {
+    hasMounted.current = true
+  }, [])
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen)
@@ -99,6 +149,7 @@ const Lesson: React.FC = () => {
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
         lessons={lessons}
+        refreshTrigger={refreshTrigger}
       />
       <Header
         onMenuClick={toggleSidebar}
@@ -106,15 +157,21 @@ const Lesson: React.FC = () => {
         pagination={`Lesson ${lesson.order} of ${lessons.length}`}
         sidebarOpen={sidebarOpen}
       />
-      <main style={{
-        marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
-        marginTop: '6rem',
-        transition: 'margin-left 0.3s ease'
-      }}>
+      <main
+        key={location.pathname}
+        className={`page-content ${scrollDirection}`}
+        style={{
+          marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
+          marginTop: '6rem',
+          transition: 'margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+        }}
+      >
         <LessonPage
           lesson={lesson}
           totalLessons={lessons.length}
           blocks={blocks}
+          blockStates={blockStates}
+          onProgressChange={handleProgressChange}
         />
       </main>
     </>

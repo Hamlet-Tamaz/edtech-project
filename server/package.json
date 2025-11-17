@@ -15,7 +15,9 @@
     "docker:db:seed": "docker compose exec app npm run db:seed",
     "docker:db:rollback": "docker compose exec app npm run db:rollback",
     "docker:db:reset": "docker compose exec app npm run db:reset",
-    "docker:db:setup": "docker compose exec app npm run setup"
+    "docker:db:setup": "docker compose exec app npm run setup",
+    "clear:state": "tsx scripts/clear-state.ts",
+    "docker:clear:state": "docker compose exec app npm run clear:state"
   },
   "dependencies": {
     "@types/sanitize-html": "^2.16.0",

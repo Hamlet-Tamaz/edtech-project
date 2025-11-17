@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { fetchLessons, fetchLessonStatus } from '../services/api'
 import HomePage from '../components/home/HomePage'
 import Sidebar from '../components/common/Sidebar'
@@ -6,11 +7,20 @@ import Header from '../components/common/Header'
 import type { Lesson } from '../types'
 
 const Home: React.FC = () => {
+  const location = useLocation()
   const [lessons, setLessons] = useState<Lesson[]>([])
   const [lessonStatuses, setLessonStatuses] = useState<Record<string, 'not_started' | 'in_progress' | 'completed'>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  // Determine scroll direction: going back to home = scroll up
+  const scrollDirection = 'scroll-up'
+
+  useEffect(() => {
+    // Clear previous lesson order when on home page
+    sessionStorage.removeItem('previousLessonOrder')
+  }, [])
 
   useEffect(() => {
     // Auto-open sidebar on desktop
@@ -104,11 +114,15 @@ const Home: React.FC = () => {
         showBackButton={false}
         sidebarOpen={sidebarOpen}
       />
-      <main style={{
-        marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
-        marginTop: '6rem',
-        transition: 'margin-left 0.3s ease'
-      }}>
+      <main
+        key={location.pathname}
+        className={`page-content ${scrollDirection}`}
+        style={{
+          marginLeft: window.innerWidth >= 960 && sidebarOpen ? '28rem' : '0',
+          marginTop: '6rem',
+          transition: 'margin-left 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+        }}
+      >
         <HomePage lessons={lessons} lessonStatuses={lessonStatuses} />
       </main>
     </>

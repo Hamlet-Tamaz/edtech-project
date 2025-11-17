@@ -22,7 +22,7 @@ const Header: React.FC<HeaderProps> = ({
       className="header"
       style={{
         left: isDesktop && sidebarOpen ? '28rem' : '0',
-        transition: 'left 0.3s ease'
+        transition: 'left 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
       }}
     >
       <button

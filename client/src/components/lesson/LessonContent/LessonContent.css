@@ -73,6 +73,14 @@
   margin-bottom: 0;
 }
 
+.lesson-description.wide-cover.emphasis-block {
+  border-radius: 0;
+
+  p {
+    margin: 0 5rem;
+  }
+}
+
 .lesson-emoji {
   display: flex;
   align-items: flex-start;
@@ -132,14 +140,6 @@
 /* .html-content-block, */
 .knowledge-check-block-wrapper {
   width: 100%;
-}
-
-.lesson-description.wide-cover.emphasis-block {
-  border-radius: 0;
-
-  .p {
-    margin: 0 5rem;
-  }
 }
 
 .emphasis-block {

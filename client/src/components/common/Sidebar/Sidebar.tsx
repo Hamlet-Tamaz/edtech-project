@@ -8,15 +8,23 @@ interface SidebarProps {
   isOpen: boolean
   onClose: () => void
   lessons: Lesson[]
+  refreshTrigger?: number
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons }) => {
+interface GroupedLessons {
+  section: string
+  sectionOrder: number
+  lessons: Lesson[]
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons, refreshTrigger = 0 }) => {
   const location = useLocation()
   const [lessonStatuses, setLessonStatuses] = useState<Record<string, {
     status: 'not_started' | 'in_progress' | 'completed'
     completedCount: number
     totalCount: number
   }>>({})
+  const [collapsedSections, setCollapsedSections] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     const loadStatuses = async () => {
@@ -37,7 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons }) => {
     if (lessons.length > 0) {
       loadStatuses()
     }
-  }, [lessons])
+  }, [lessons, refreshTrigger])
 
   const isLessonActive = (lessonId: string) => {
     return location.pathname === `/lessons/${lessonId}`
@@ -67,6 +75,60 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons }) => {
     return Math.round((status.completedCount / status.totalCount) * 100)
   }
 
+  // Group lessons by section
+  const groupLessonsBySection = (): GroupedLessons[] => {
+    const grouped: Record<string, GroupedLessons> = {}
+    const ungrouped: Lesson[] = []
+
+    lessons.forEach((lesson) => {
+      if (lesson.section) {
+        if (!grouped[lesson.section]) {
+          grouped[lesson.section] = {
+            section: lesson.section,
+            sectionOrder: lesson.sectionOrder || 0,
+            lessons: [],
+          }
+        }
+        grouped[lesson.section].lessons.push(lesson)
+      } else {
+        ungrouped.push(lesson)
+      }
+    })
+
+    // Sort sections by sectionOrder, then by section name
+    const sections = Object.values(grouped).sort((a, b) => {
+      if (a.sectionOrder !== b.sectionOrder) {
+        return (a.sectionOrder || 0) - (b.sectionOrder || 0)
+      }
+      return a.section.localeCompare(b.section)
+    })
+
+    // Add ungrouped lessons as a separate section if any
+    if (ungrouped.length > 0) {
+      sections.push({
+        section: '',
+        sectionOrder: 999,
+        lessons: ungrouped,
+      })
+    }
+
+    return sections
+  }
+
+  const toggleSection = (section: string) => {
+    setCollapsedSections((prev) => {
+      const newSet = new Set(prev)
+      if (newSet.has(section)) {
+        newSet.delete(section)
+      } else {
+        newSet.add(section)
+      }
+      return newSet
+    })
+  }
+
+  const groupedLessons = groupLessonsBySection()
+
   const renderProgressCircle = (lessonId: string) => {
     const status = lessonStatuses[lessonId]?.status
     const progress = getLessonProgress(lessonId)
@@ -75,7 +137,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons }) => {
       return (
         <span className="lesson-progress-icon completed">
           <svg width="20" height="20" viewBox="0 0 20 20">
-            <circle cx="10" cy="10" r="10" fill="#5cb85c"/>
+            <circle cx="10" cy="10" r="10"/>
             <path d="M6 10l3 3 5-6" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </span>
@@ -136,32 +198,57 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons }) => {
             Rise Developer Challenge - Hamlet Tamazian
           </Link>
 
-
           <div className="sidebar-progress">
+            <hr className="sidebar-progress-bar-base" />
+            <hr
+              className="sidebar-progress-bar-fill"
+              style={{ width: `${overallProgress}%` }}
+            />
             {overallProgress}% COMPLETE
           </div>
         </div>
 
 
         <nav className="sidebar-nav">
-          {lessons.map((lesson) => (
-            <Link
-              key={lesson.id}
-              to={`/lessons/${lesson.id}`}
-              className={`sidebar-lesson ${isLessonActive(lesson.id) ? 'active' : ''}`}
-              onClick={() => {
-                // Close sidebar on mobile after clicking
-                if (window.innerWidth < 960) {
-                  onClose()
-                }
-              }}
+          {groupedLessons.map((group) => (
+            <div
+              key={group.section || 'ungrouped'}
+              className={`sidebar-section ${group.section && collapsedSections.has(group.section) ? 'collapsed' : ''}`}
             >
-              <div className="sidebar-lesson-content">
-                <span className="sidebar-lesson-icon">☰</span>
-                <span className="sidebar-lesson-title">{lesson.title} 😎</span>
+              {group.section && (
+                <button
+                  className="sidebar-section-header"
+                  onClick={() => toggleSection(group.section)}
+                  {...(collapsedSections.has(group.section) ? { 'aria-expanded': false } : { 'aria-expanded': true })}
+                >
+                  <span className="sidebar-section-title">{group.section}</span>
+                  <span className={`sidebar-section-toggle ${collapsedSections.has(group.section) ? 'collapsed' : ''}`}>
+                    ▼
+                  </span>
+                </button>
+              )}
+              <div className="sidebar-section-lessons">
+                {group.lessons.map((lesson) => (
+                  <Link
+                    key={lesson.id}
+                    to={`/lessons/${lesson.id}`}
+                    className={`sidebar-lesson ${isLessonActive(lesson.id) ? 'active' : ''}`}
+                    onClick={() => {
+                      // Close sidebar on mobile after clicking
+                      if (window.innerWidth < 960) {
+                        onClose()
+                      }
+                    }}
+                  >
+                    <div className="sidebar-lesson-content">
+                      <span className="sidebar-lesson-icon">☰</span>
+                      <span className="sidebar-lesson-title">{lesson.title} 😎</span>
+                    </div>
+                    {renderProgressCircle(lesson.id)}
+                  </Link>
+                ))}
               </div>
-              {renderProgressCircle(lesson.id)}
-            </Link>
+            </div>
           ))}
         </nav>
       </aside>
