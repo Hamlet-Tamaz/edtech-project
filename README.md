@@ -846,6 +846,7 @@ tech-challenge-Hamlet-Tamaz/
 - **Block Reusability**: The first 3 lessons have the same questions which get dynamically referenced regardless of where you fill it in. This is intentional and demonstrates how blocks can be reused across lessons. To have same questions in different sections that don't link, simply give them different IDs.
 - Migrations aren't intedndd for production use, but instead made to easily spin up and recreate this challenge.
 - No table for courses, so we only have one course with a hard-coded name.
+- The seeded data (questions, answers, and feedback on success/error) aren't necessarily accurate. We get the same feedback for both correct and incorrect answers.
 
 ### Implementation Approach
 

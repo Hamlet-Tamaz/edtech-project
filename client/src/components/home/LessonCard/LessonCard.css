@@ -29,6 +29,7 @@
   border-color: var(--brand-color-border);
   transform: translateX(5px) scale(1.01);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding-left: 6px;
 }
 
 .lesson-card:hover::before {
