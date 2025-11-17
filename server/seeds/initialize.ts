@@ -3,7 +3,8 @@ import type { Knex } from 'knex'
 export const seed = async (knex: Knex) => {
   // Deletes ALL existing entries
   await knex('userBlockStates').del()
-  await knex('lessonKnowledgeCheckBlocks').del()
+  await knex('lessonBlocks').del()
+  await knex('htmlContentBlocks').del()
   await knex('lessons').del()
   await knex('answers').del()
   await knex('knowledgeCheckBlocks').del()
@@ -201,45 +202,77 @@ export const seed = async (knex: Knex) => {
     },
   ])
 
-  // Insert lessons
+  // Insert lessons (without text fields - those are now in HTML content blocks)
   await knex('lessons').insert([
     {
       id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
       title: 'Sample Lesson 1',
       order: 1,
-      introText: 'In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.',
-      descriptionText: 'Below is an example of Rise\'s knowledge check block for you to play with. We can\'t wait to see what you can do!\n\n👉 Consider how your block will look with different types of content.',
-      blockSectionTitle: 'Knowledge Check Block',
-      conclusionText: 'That\'s all folks!',
     },
     {
       id: '2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e',
       title: 'Sample Lesson 2',
       order: 2,
-      introText: 'In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.',
-      descriptionText: 'Below is an example of Rise\'s knowledge check block for you to play with. We can\'t wait to see what you can do!\n\n👉 Consider how your block will look with different types of content.',
-      blockSectionTitle: 'Knowledge Check Block',
-      conclusionText: 'That\'s all folks!',
     },
     {
       id: '3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f',
       title: 'Sample Lesson 3',
       order: 3,
-      introText: 'In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.',
-      descriptionText: 'Below is an example of Rise\'s knowledge check block for you to play with. We can\'t wait to see what you can do!\n\n👉 Consider how your block will look with different types of content.',
-      blockSectionTitle: 'Knowledge Check Block',
-      conclusionText: 'That\'s all folks!',
     },
   ])
 
-  // Associate all 5 knowledge check blocks with each lesson
+  // Create HTML content blocks for intro/description content
+  const introHtmlBlockIds = [
+    'f1a2b3c4-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
+    'f2b3c4d5-6e7f-8a9b-0c1d-2e3f4a5b6c7d',
+    'f3c4d5e6-7f8a-9b0c-1d2e-3f4a5b6c7d8e',
+  ]
+
+  const conclusionHtmlBlockIds = [
+    'f4d5e6f7-8a9b-0c1d-2e3f-4a5b6c7d8e9f',
+    'f5e6f7a8-9b0c-1d2e-3f4a-5b6c7d8e9f0a',
+    'f6f7a8b9-0c1d-2e3f-4a5b-6c7d8e9f0a1b',
+  ]
+
+  // HTML content for intro sections (intro + description + section title)
+  const introHtmlContent = `
+    <div class="lesson-intro">
+      <p><strong>In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.</strong></p>
+    </div>
+    <div class="lesson-description">
+      <p>Below is an example of Rise's knowledge check block for you to play with. We can't wait to see what you can do!</p>
+      <p class="lesson-emoji">👉 Consider how your block will look with different types of content.</p>
+    </div>
+    <h3 class="lesson-block-section-title">Knowledge Check Block</h3>
+  `
+
+  const conclusionHtmlContent = `
+    <div class="lesson-conclusion">
+      <hr class="conclusion-divider" />
+      <p class="conclusion-text">That's all folks!</p>
+    </div>
+  `
+
+  // Insert HTML content blocks
+  await knex('htmlContentBlocks').insert([
+    ...introHtmlBlockIds.map(id => ({
+      id,
+      htmlContent: introHtmlContent,
+    })),
+    ...conclusionHtmlBlockIds.map(id => ({
+      id,
+      htmlContent: conclusionHtmlContent,
+    })),
+  ])
+
+  // Create lessonBlocks associations with proper ordering
   const lessonIds = [
     '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
     '2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e',
     '3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f',
   ]
 
-  const blockIds = [
+  const qaBlockIds = [
     'e50acfd3-a870-4cad-9ef2-a2ca30d24d81',
     'd6e66ed2-d5e1-46e9-aaf7-4d31b8625ce0',
     'df351bd7-7451-412d-a7dc-0e6133def875',
@@ -247,20 +280,74 @@ export const seed = async (knex: Knex) => {
     '299d8227-ee88-4cc8-8f67-35fa992c38c4',
   ]
 
-  const lessonBlockAssociations = []
-  let associationId = 1
+  const lessonBlocksData = []
+  let blockOrder = 0
 
-  for (const lessonId of lessonIds) {
-    for (let i = 0; i < blockIds.length; i++) {
-      lessonBlockAssociations.push({
-        id: `${associationId.toString().padStart(8, '0')}-0000-0000-0000-000000000000`,
+  // Pre-defined UUIDs for lessonBlocks entries
+  const lessonBlockUuids = [
+    // Lesson 1 blocks
+    'a1000000-0000-0000-0000-000000000000', // intro
+    'a1000001-0000-0000-0000-000000000000', // qa 1
+    'a1000002-0000-0000-0000-000000000000', // qa 2
+    'a1000003-0000-0000-0000-000000000000', // qa 3
+    'a1000004-0000-0000-0000-000000000000', // qa 4
+    'a1000005-0000-0000-0000-000000000000', // qa 5
+    'a1000006-0000-0000-0000-000000000000', // conclusion
+    // Lesson 2 blocks
+    'a2000000-0000-0000-0000-000000000000', // intro
+    'a2000001-0000-0000-0000-000000000000', // qa 1
+    'a2000002-0000-0000-0000-000000000000', // qa 2
+    'a2000003-0000-0000-0000-000000000000', // qa 3
+    'a2000004-0000-0000-0000-000000000000', // qa 4
+    'a2000005-0000-0000-0000-000000000000', // qa 5
+    'a2000006-0000-0000-0000-000000000000', // conclusion
+    // Lesson 3 blocks
+    'a3000000-0000-0000-0000-000000000000', // intro
+    'a3000001-0000-0000-0000-000000000000', // qa 1
+    'a3000002-0000-0000-0000-000000000000', // qa 2
+    'a3000003-0000-0000-0000-000000000000', // qa 3
+    'a3000004-0000-0000-0000-000000000000', // qa 4
+    'a3000005-0000-0000-0000-000000000000', // qa 5
+    'a3000006-0000-0000-0000-000000000000', // conclusion
+  ]
+
+  let uuidIndex = 0
+
+  for (let lessonIndex = 0; lessonIndex < lessonIds.length; lessonIndex++) {
+    const lessonId = lessonIds[lessonIndex]
+
+    // Add intro HTML content block (order 0)
+    lessonBlocksData.push({
+      id: lessonBlockUuids[uuidIndex++],
+      lessonId,
+      blockType: 'html_content',
+      blockId: introHtmlBlockIds[lessonIndex],
+      order: blockOrder++,
+    })
+
+    // Add all Q&A blocks (order 1-5)
+    for (const qaBlockId of qaBlockIds) {
+      lessonBlocksData.push({
+        id: lessonBlockUuids[uuidIndex++],
         lessonId,
-        knowledgeCheckBlockId: blockIds[i],
-        order: i,
+        blockType: 'qa',
+        blockId: qaBlockId,
+        order: blockOrder++,
       })
-      associationId++
     }
+
+    // Add conclusion HTML content block (order 6)
+    lessonBlocksData.push({
+      id: lessonBlockUuids[uuidIndex++],
+      lessonId,
+      blockType: 'html_content',
+      blockId: conclusionHtmlBlockIds[lessonIndex],
+      order: blockOrder++,
+    })
+
+    // Reset block order for next lesson
+    blockOrder = 0
   }
 
-  await knex('lessonKnowledgeCheckBlocks').insert(lessonBlockAssociations)
+  await knex('lessonBlocks').insert(lessonBlocksData)
 }

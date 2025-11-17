@@ -21,7 +21,7 @@
 .knowledge-check-answers {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  /* gap: 1.5rem; */
   margin-bottom: 2rem;
 }
 
@@ -29,6 +29,11 @@
   display: flex;
   justify-content: center;
   margin-top: 3rem;
+}
+
+.submit-btn-wrapper {
+  position: relative;
+  display: inline-block;
 }
 
 .submit-btn {
@@ -56,6 +61,45 @@
   transform: none;
 }
 
+.submit-tooltip {
+  position: absolute;
+  bottom: calc(100% + 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #c00;
+  color: white;
+  padding: 1rem 1.5rem;
+  border-radius: 0.4rem;
+  font-size: 1.3rem;
+  white-space: nowrap;
+  display: none;
+  align-items: center;
+  gap: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.submit-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 0.6rem solid transparent;
+  border-top-color: #c00;
+}
+
+.tooltip-icon {
+  flex-shrink: 0;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.submit-btn-wrapper.disabled:hover .submit-tooltip {
+  display: flex;
+}
+
 /* Responsive adjustments */
 @media (max-width: 640px) {
   .knowledge-check-content {
@@ -69,5 +113,18 @@
   .submit-btn {
     padding: 1.2rem 3rem;
     font-size: 1.3rem;
+  }
+
+  .submit-tooltip {
+    font-size: 1.2rem;
+    padding: 0.8rem 1.2rem;
+    white-space: normal;
+    max-width: 25rem;
+    text-align: center;
+  }
+
+  .tooltip-icon {
+    width: 1.4rem;
+    height: 1.4rem;
   }
 }

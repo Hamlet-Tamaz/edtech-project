@@ -1,0 +1,6 @@
+.html-content-block {
+  /* Container for HTML content blocks */
+}
+
+/* The CSS classes for lesson-intro, lesson-description, etc. are already defined in LessonContent.css */
+/* This component renders HTML that uses those existing styles */

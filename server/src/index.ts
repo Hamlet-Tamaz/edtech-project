@@ -1,8 +1,33 @@
 import express, { type Request, type Response} from 'express'
 import morgan from 'morgan'
 import { v4 as uuidv4 } from 'uuid'
+import sanitizeHtml from 'sanitize-html'
 
 import knex from './knex.ts'
+
+// Sanitize HTML configuration
+const sanitizeConfig = {
+  allowedTags: ['div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'strong', 'em', 'u', 'br', 'hr', 'ul', 'ol', 'li', 'a', 'img', 'span'],
+  allowedAttributes: {
+    'div': ['class'],
+    'p': ['class'],
+    'h1': ['class'],
+    'h2': ['class'],
+    'h3': ['class'],
+    'h4': ['class'],
+    'h5': ['class'],
+    'h6': ['class'],
+    'span': ['class'],
+    'a': ['href', 'class', 'target', 'rel'],
+    'img': ['src', 'alt', 'class', 'width', 'height'],
+  },
+  allowedClasses: {
+    'div': ['lesson-intro', 'lesson-description', 'lesson-conclusion'],
+    'p': ['lesson-emoji', 'conclusion-text'],
+    'h3': ['lesson-block-section-title'],
+    'hr': ['conclusion-divider'],
+  },
+}
 
 const getKnowledgeCheckBlocks = async (req: Request, res: Response) => {
   // Fetch knowledge check blocks with related question and media
@@ -78,7 +103,7 @@ const getLesson = async (req: Request, res: Response) => {
   try {
     const { lessonId } = req.params
     const lesson = await knex('lessons')
-      .select('id', 'title', 'order', 'introText', 'descriptionText', 'blockSectionTitle', 'conclusionText')
+      .select('id', 'title', 'order')
       .where('id', lessonId)
       .first()
 
@@ -178,6 +203,123 @@ const getLessonKnowledgeCheckBlocks = async (req: Request, res: Response) => {
   }
 }
 
+// Get all blocks (Q&A and HTML content) for a specific lesson
+const getLessonBlocks = async (req: Request, res: Response) => {
+  try {
+    const { lessonId } = req.params
+
+    // Fetch all block references for the lesson
+    const blockRefs = await knex('lessonBlocks')
+      .where('lessonId', lessonId)
+      .orderBy('order', 'asc')
+
+    if (blockRefs.length === 0) {
+      res.setHeader('Access-Control-Allow-Origin', '*')
+      res.json([])
+      return
+    }
+
+    // Get all unique block IDs by type
+    const qaBlockIds = blockRefs.filter(b => b.blockType === 'qa').map(b => b.blockId)
+    const htmlBlockIds = blockRefs.filter(b => b.blockType === 'html_content').map(b => b.blockId)
+
+    // Fetch all Q&A blocks in one query
+    let qaBlocksMap: Record<string, any> = {}
+    if (qaBlockIds.length > 0) {
+      const knowledgeCheckBlocks = await knex('knowledgeCheckBlocks')
+        .leftJoin('questions', 'knowledgeCheckBlocks.questionId', 'questions.id')
+        .leftJoin('media', 'questions.mediaId', 'media.id')
+        .whereIn('knowledgeCheckBlocks.id', qaBlockIds)
+        .select(
+          'knowledgeCheckBlocks.id',
+          'knowledgeCheckBlocks.feedback',
+          'questions.id as questionId',
+          'questions.text as questionText',
+          'media.id as mediaId',
+          'media.type as mediaType',
+          'media.url as mediaUrl'
+        )
+
+      // Fetch all answers for these blocks
+      const answers = await knex('answers')
+        .whereIn('knowledgeCheckBlockId', qaBlockIds)
+        .select('*')
+        .orderBy('pos', 'asc')
+
+      // Group answers by knowledgeCheckBlockId
+      const answersByBlockId = answers.reduce((acc, answer) => {
+        if (!acc[answer.knowledgeCheckBlockId]) {
+          acc[answer.knowledgeCheckBlockId] = []
+        }
+        acc[answer.knowledgeCheckBlockId].push({
+          id: answer.id,
+          text: answer.text,
+          isCorrect: answer.isCorrect,
+          pos: answer.pos,
+        })
+        return acc
+      }, {} as Record<string, Array<{ id: string; text: string; isCorrect: boolean; pos: number }>>)
+
+      // Create map of Q&A blocks
+      qaBlocksMap = knowledgeCheckBlocks.reduce((acc, block) => {
+        acc[block.id] = {
+          id: block.id,
+          feedback: block.feedback,
+          question: {
+            id: block.questionId,
+            text: block.questionText,
+            media: block.mediaId ? {
+              id: block.mediaId,
+              type: block.mediaType,
+              url: block.mediaUrl,
+            } : null,
+          },
+          answers: answersByBlockId[block.id] || [],
+        }
+        return acc
+      }, {} as Record<string, any>)
+    }
+
+    // Fetch all HTML content blocks in one query
+    let htmlBlocksMap: Record<string, any> = {}
+    if (htmlBlockIds.length > 0) {
+      const htmlBlocks = await knex('htmlContentBlocks')
+        .whereIn('id', htmlBlockIds)
+        .select('*')
+
+      // Sanitize HTML content
+      htmlBlocksMap = htmlBlocks.reduce((acc, block) => {
+        acc[block.id] = {
+          id: block.id,
+          htmlContent: sanitizeHtml(block.htmlContent, sanitizeConfig),
+        }
+        return acc
+      }, {} as Record<string, any>)
+    }
+
+    // Build response array with blocks in order
+    const blocks = blockRefs.map(ref => {
+      if (ref.blockType === 'qa') {
+        return {
+          type: 'qa',
+          data: qaBlocksMap[ref.blockId],
+        }
+      } else {
+        return {
+          type: 'html_content',
+          data: htmlBlocksMap[ref.blockId],
+        }
+      }
+    })
+
+    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.json(blocks)
+  } catch (error) {
+    console.error('Error fetching lesson blocks:', error)
+    res.status(500).json({ error: 'Failed to fetch lesson blocks' })
+  }
+}
+
 // Get state for a specific knowledge check block
 const getBlockState = async (req: Request, res: Response) => {
   try {
@@ -256,6 +398,7 @@ app.get('/knowledge-check-blocks', getKnowledgeCheckBlocks)
 app.get('/lessons', getLessons)
 app.get('/lessons/:lessonId', getLesson)
 app.get('/lessons/:lessonId/knowledge-check-blocks', getLessonKnowledgeCheckBlocks)
+app.get('/lessons/:lessonId/blocks', getLessonBlocks)
 
 // State persistence endpoints
 app.get('/knowledge-check-blocks/:blockId/state', getBlockState)
@@ -266,10 +409,11 @@ const getLessonStatus = async (req: Request, res: Response) => {
   try {
     const { lessonId } = req.params
 
-    // Get all blocks for this lesson
-    const lessonBlocks = await knex('lessonKnowledgeCheckBlocks')
+    // Get all Q&A blocks for this lesson (not HTML content blocks)
+    const lessonBlocks = await knex('lessonBlocks')
       .where('lessonId', lessonId)
-      .select('knowledgeCheckBlockId')
+      .where('blockType', 'qa')
+      .select('blockId')
 
     if (lessonBlocks.length === 0) {
       res.setHeader('Access-Control-Allow-Origin', '*')
@@ -277,9 +421,9 @@ const getLessonStatus = async (req: Request, res: Response) => {
       return
     }
 
-    const blockIds = lessonBlocks.map(lb => lb.knowledgeCheckBlockId)
+    const blockIds = lessonBlocks.map(lb => lb.blockId)
 
-    // Get states for all blocks in this lesson
+    // Get states for all Q&A blocks in this lesson
     const states = await knex('userBlockStates')
       .whereIn('knowledgeCheckBlockId', blockIds)
       .select('*')

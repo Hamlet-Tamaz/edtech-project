@@ -104,13 +104,24 @@ const KnowledgeCheckBlock: React.FC<KnowledgeCheckBlockProps> = ({ block }) => {
 
         {!isSubmitted && (
           <div className="knowledge-check-submit">
-            <button
-              className="submit-btn"
-              onClick={handleSubmit}
-              disabled={!selectedAnswerId}
-            >
-              SUBMIT
-            </button>
+            <div className={`submit-btn-wrapper ${!selectedAnswerId ? 'disabled' : ''}`}>
+              <button
+                className="submit-btn"
+                onClick={handleSubmit}
+                disabled={!selectedAnswerId}
+              >
+                SUBMIT
+              </button>
+              {!selectedAnswerId && (
+                <div className="submit-tooltip">
+                  <svg className="tooltip-icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5" fill="none"/>
+                    <text x="8" y="12" textAnchor="middle" fontSize="12" fontWeight="bold" fill="currentColor">!</text>
+                  </svg>
+                  <span>Please answer the question to continue</span>
+                </div>
+              )}
+            </div>
           </div>
         )}
 

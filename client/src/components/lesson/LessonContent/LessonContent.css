@@ -1,6 +1,6 @@
 .lesson-content {
   max-width: 76rem;
-  margin: 0 auto;
+  margin: 0 auto 9.5rem;
   padding: 4rem 2rem;
 }
 
@@ -82,16 +82,21 @@
 
 .conclusion-divider {
   border: none;
-  border-top: 1px solid var(--color-theme-transparent);
-  margin: 3rem 0 2rem;
+  background: var(--color-theme-decorative, var(--color-theme));
+  height: .4rem;
+  margin-block: auto;
+  margin-inline: auto;
+  width: 7.6rem;
+  margin: 6rem auto 3.2rem;
 }
 
 .conclusion-text {
-  font-size: 1.8rem;
-  color: var(--color-theme);
-  font-style: italic;
+  font-size: 3.2rem;
+  /* color: var(--color-theme); */
+  /* font-style: italic; */
   margin: 0;
-  font-family: var(--font-family-special);
+  font-weight: 200;
+  /* font-family: var(--font-family-special); */
 }
 
 /* Responsive adjustments */

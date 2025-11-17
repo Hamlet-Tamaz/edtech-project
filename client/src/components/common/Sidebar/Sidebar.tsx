@@ -127,19 +127,21 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, lessons }) => {
       <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-header-bg"></div>
-          <Link to="/" className="sidebar-logo">
-            Rise Developer Challenge V2
-          </Link>
           <button className="sidebar-search" aria-label="Search">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <svg viewBox="0 0 20 20" fill="none">
               <path d="M9 17A8 8 0 1 0 9 1a8 8 0 0 0 0 16zM18 18l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </button>
+          <Link to="/" className="sidebar-title">
+            Rise Developer Challenge - Hamlet Tamazian
+          </Link>
+
+
+          <div className="sidebar-progress">
+            {overallProgress}% COMPLETE
+          </div>
         </div>
 
-        <div className="sidebar-progress">
-          {overallProgress}% COMPLETE
-        </div>
 
         <nav className="sidebar-nav">
           {lessons.map((lesson) => (

@@ -25,10 +25,12 @@
 
 .sidebar-header {
   position: relative;
+  height: 200px;
   color: white;
   padding: 1.5rem 2rem;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: space-between;
   min-height: 6rem;
   overflow: hidden;
@@ -56,15 +58,16 @@
   background-color: rgba(45, 62, 80, 0.85);
 }
 
-.sidebar-logo {
-  font-size: 1.4rem;
-  font-weight: 600;
+.sidebar-title {
   color: white;
   text-decoration: none;
   flex: 1;
-  line-height: 1.4;
   position: relative;
   z-index: 1;
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 3.3rem;
+  margin-top: 2rem;
 }
 
 .sidebar-search {
@@ -80,6 +83,11 @@
   transition: opacity 0.2s;
   position: relative;
   z-index: 1;
+  height: 2.6rem;
+  width: 2.6rem;
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 .sidebar-search:hover {
@@ -87,12 +95,14 @@
 }
 
 .sidebar-progress {
-  background-color: var(--color-theme-tint);
-  padding: 1rem 2rem;
+  /* background-color: var(--color-theme-tint); */
+  padding: 1rem 0;
   font-size: 1.2rem;
   font-weight: 600;
-  color: var(--color-theme);
-  border-bottom: 1px solid var(--color-theme-transparent);
+  color: #fff;
+  border-top: 2px solid #fff;
+  z-index: 1;
+  width: 100%;
 }
 
 .sidebar-nav {

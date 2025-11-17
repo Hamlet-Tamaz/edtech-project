@@ -2,6 +2,7 @@ import type {
   KnowledgeCheckBlock,
   Lesson,
   BlockState,
+  LessonBlock,
 } from '../types'
 
 const API_BASE_URL = 'http://localhost:5001'
@@ -39,6 +40,14 @@ export async function fetchLesson(lessonId: string): Promise<Lesson> {
 export async function fetchKnowledgeCheckBlocks(lessonId: string): Promise<KnowledgeCheckBlock[]> {
   const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/knowledge-check-blocks`)
   return handleResponse<KnowledgeCheckBlock[]>(response)
+}
+
+/**
+ * Fetch all blocks (Q&A and HTML content) for a specific lesson
+ */
+export async function fetchLessonBlocks(lessonId: string): Promise<LessonBlock[]> {
+  const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/blocks`)
+  return handleResponse<LessonBlock[]>(response)
 }
 
 /**

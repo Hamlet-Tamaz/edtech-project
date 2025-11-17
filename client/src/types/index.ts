@@ -35,10 +35,18 @@ export interface Lesson {
   id: string
   title: string
   order: number
-  introText?: string
-  descriptionText?: string
-  blockSectionTitle?: string
-  conclusionText?: string
+}
+
+// HTML Content Block types
+export interface HtmlContentBlock {
+  id: string
+  htmlContent: string
+}
+
+// Lesson Block types (union of Q&A and HTML content)
+export interface LessonBlock {
+  type: 'qa' | 'html_content'
+  data: KnowledgeCheckBlock | HtmlContentBlock
 }
 
 // Block State types for state persistence

@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { fetchLessons, fetchLesson, fetchKnowledgeCheckBlocks } from '../services/api'
+import { fetchLessons, fetchLesson, fetchLessonBlocks } from '../services/api'
 import LessonPage from '../components/lesson/LessonPage'
 import Sidebar from '../components/common/Sidebar'
 import Header from '../components/common/Header'
-import type { Lesson as LessonType, KnowledgeCheckBlock } from '../types'
+import type { Lesson as LessonType, LessonBlock } from '../types'
 
 const Lesson: React.FC = () => {
   const { lessonId } = useParams<{ lessonId: string }>()
   const [lesson, setLesson] = useState<LessonType | null>(null)
   const [lessons, setLessons] = useState<LessonType[]>([])
-  const [blocks, setBlocks] = useState<KnowledgeCheckBlock[]>([])
+  const [blocks, setBlocks] = useState<LessonBlock[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -43,7 +43,7 @@ const Lesson: React.FC = () => {
         const [lessonData, lessonsData, blocksData] = await Promise.all([
           fetchLesson(lessonId),
           fetchLessons(),
-          fetchKnowledgeCheckBlocks(lessonId),
+          fetchLessonBlocks(lessonId),
         ])
 
         setLesson(lessonData)
