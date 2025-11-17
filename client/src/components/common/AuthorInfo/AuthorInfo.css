@@ -1,14 +1,14 @@
 .author-info {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
+  gap: 1rem;
 }
 
 .author-avatar {
   width: 4rem;
   height: 4rem;
   border-radius: 50%;
-  background-color: #0097d6;
+  background-color: var(--brand-color);
   color: white;
   display: flex;
   align-items: center;
@@ -21,7 +21,7 @@
 .author-name {
   font-size: 1.6rem;
   font-weight: 400;
-  color: #333;
+  color: var(--color-header-text);
 }
 
 /* Responsive sizing for smaller screens */

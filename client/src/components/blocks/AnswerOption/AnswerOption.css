@@ -12,13 +12,13 @@
 }
 
 .answer-option:hover:not(.submitted) {
-  border-color: #0097d6;
+  border-color: var(--brand-color);
   background-color: #f9f9f9;
 }
 
 .answer-option.selected:not(.submitted) {
-  border-color: #0097d6;
-  background-color: #f0f8ff;
+  border-color: var(--brand-color);
+  background-color: var(--brand-color-light);
 }
 
 .answer-option.submitted {
@@ -51,6 +51,7 @@
   font-size: 1.6rem;
   color: #333;
   line-height: 1.5;
+  font-family: var(--font-family-special);
 }
 
 .answer-icon {

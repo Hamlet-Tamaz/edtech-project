@@ -85,3 +85,19 @@ export async function saveBlockState(blockId: string, state: BlockState): Promis
     throw new Error(`Failed to save block state (${response.status}): ${errorText}`)
   }
 }
+
+/**
+ * Fetch lesson status (not_started, in_progress, completed)
+ */
+export async function fetchLessonStatus(lessonId: string): Promise<{
+  status: 'not_started' | 'in_progress' | 'completed'
+  completedCount: number
+  totalCount: number
+}> {
+  const response = await fetch(`${API_BASE_URL}/lessons/${lessonId}/status`)
+  return handleResponse<{
+    status: 'not_started' | 'in_progress' | 'completed'
+    completedCount: number
+    totalCount: number
+  }>(response)
+}

@@ -1,5 +1,6 @@
 import express, { type Request, type Response} from 'express'
 import morgan from 'morgan'
+import { v4 as uuidv4 } from 'uuid'
 
 import knex from './knex.ts'
 
@@ -77,7 +78,7 @@ const getLesson = async (req: Request, res: Response) => {
   try {
     const { lessonId } = req.params
     const lesson = await knex('lessons')
-      .select('id', 'title', 'order')
+      .select('id', 'title', 'order', 'introText', 'descriptionText', 'blockSectionTitle', 'conclusionText')
       .where('id', lessonId)
       .first()
 
@@ -223,9 +224,9 @@ const saveBlockState = async (req: Request, res: Response) => {
           updatedAt: knex.fn.now(),
         })
     } else {
-      // Insert new state - use knex to generate UUID
+      // Insert new state - use uuid library
       await knex('userBlockStates').insert({
-        id: knex.raw('gen_random_uuid()'),
+        id: uuidv4(),
         knowledgeCheckBlockId: blockId,
         selectedAnswerId: selectedAnswerId || null,
         isSubmitted: isSubmitted || false,
@@ -259,5 +260,54 @@ app.get('/lessons/:lessonId/knowledge-check-blocks', getLessonKnowledgeCheckBloc
 // State persistence endpoints
 app.get('/knowledge-check-blocks/:blockId/state', getBlockState)
 app.post('/knowledge-check-blocks/:blockId/state', saveBlockState)
+
+// Get lesson completion status
+const getLessonStatus = async (req: Request, res: Response) => {
+  try {
+    const { lessonId } = req.params
+
+    // Get all blocks for this lesson
+    const lessonBlocks = await knex('lessonKnowledgeCheckBlocks')
+      .where('lessonId', lessonId)
+      .select('knowledgeCheckBlockId')
+
+    if (lessonBlocks.length === 0) {
+      res.setHeader('Access-Control-Allow-Origin', '*')
+      res.json({ status: 'not_started', completedCount: 0, totalCount: 0 })
+      return
+    }
+
+    const blockIds = lessonBlocks.map(lb => lb.knowledgeCheckBlockId)
+
+    // Get states for all blocks in this lesson
+    const states = await knex('userBlockStates')
+      .whereIn('knowledgeCheckBlockId', blockIds)
+      .select('*')
+
+    const totalBlocks = blockIds.length
+    const completedBlocks = states.filter(s => s.isSubmitted && s.isCorrect).length
+
+    let status: 'not_started' | 'in_progress' | 'completed'
+    if (completedBlocks === 0) {
+      status = 'not_started'
+    } else if (completedBlocks === totalBlocks) {
+      status = 'completed'
+    } else {
+      status = 'in_progress'
+    }
+
+    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.json({
+      status,
+      completedCount: completedBlocks,
+      totalCount: totalBlocks
+    })
+  } catch (error) {
+    console.error('Error fetching lesson status:', error)
+    res.status(500).json({ error: 'Failed to fetch lesson status' })
+  }
+}
+
+app.get('/lessons/:lessonId/status', getLessonStatus)
 
 app.listen(port, () => console.log(`Listening on port ${port}`))

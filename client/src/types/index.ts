@@ -35,6 +35,10 @@ export interface Lesson {
   id: string
   title: string
   order: number
+  introText?: string
+  descriptionText?: string
+  blockSectionTitle?: string
+  conclusionText?: string
 }
 
 // Block State types for state persistence

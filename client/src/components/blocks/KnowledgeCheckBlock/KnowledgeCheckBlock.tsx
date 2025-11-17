@@ -86,10 +86,6 @@ const KnowledgeCheckBlock: React.FC<KnowledgeCheckBlockProps> = ({ block }) => {
 
   return (
     <div className="knowledge-check-block">
-      <div className="knowledge-check-header">
-        <h3 className="knowledge-check-title">Knowledge Check Block</h3>
-      </div>
-
       <div className="knowledge-check-content">
         <QuestionBlock question={block.question} />
 
@@ -124,13 +120,6 @@ const KnowledgeCheckBlock: React.FC<KnowledgeCheckBlockProps> = ({ block }) => {
             feedback={block.feedback}
             onTryAgain={handleTryAgain}
           />
-        )}
-
-        {isSubmitted && (
-          <div className="knowledge-check-footer">
-            <hr className="footer-divider" />
-            <p className="footer-text">That's all folks!</p>
-          </div>
         )}
       </div>
     </div>

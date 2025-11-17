@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { fetchLessons } from '../services/api'
+import { fetchLessons, fetchLessonStatus } from '../services/api'
 import HomePage from '../components/home/HomePage'
 import Sidebar from '../components/common/Sidebar'
 import Header from '../components/common/Header'
@@ -7,6 +7,7 @@ import type { Lesson } from '../types'
 
 const Home: React.FC = () => {
   const [lessons, setLessons] = useState<Lesson[]>([])
+  const [lessonStatuses, setLessonStatuses] = useState<Record<string, 'not_started' | 'in_progress' | 'completed'>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -32,6 +33,21 @@ const Home: React.FC = () => {
       try {
         const data = await fetchLessons()
         setLessons(data)
+
+        // Fetch status for each lesson
+        const statuses: Record<string, 'not_started' | 'in_progress' | 'completed'> = {}
+        await Promise.all(
+          data.map(async (lesson) => {
+            try {
+              const statusData = await fetchLessonStatus(lesson.id)
+              statuses[lesson.id] = statusData.status
+            } catch (err) {
+              console.error(`Error fetching status for lesson ${lesson.id}:`, err)
+              statuses[lesson.id] = 'not_started'
+            }
+          })
+        )
+        setLessonStatuses(statuses)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load lessons')
         console.error('Error loading lessons:', err)
@@ -92,7 +108,7 @@ const Home: React.FC = () => {
         marginTop: '6rem',
         transition: 'margin-left 0.3s ease'
       }}>
-        <HomePage lessons={lessons} />
+        <HomePage lessons={lessons} lessonStatuses={lessonStatuses} />
       </main>
     </>
   )

@@ -20,15 +20,17 @@ const HeroBanner: React.FC<HeroBannerProps> = ({ firstLessonId }) => {
     <div className="hero-banner">
       <div className="hero-banner-overlay">
         <div className="hero-banner-content">
-          <AuthorInfo className="hero-author" />
-          <h1 className="hero-title">Rise Developer Challenge V2</h1>
-          <button
-            className="hero-resume-btn"
-            onClick={handleResumeClick}
-            disabled={!firstLessonId}
-          >
-            RESUME COURSE
-          </button>
+          <div className="hero-content-left">
+            <AuthorInfo className="hero-author" />
+            <h1 className="hero-title">Rise Developer Challenge V2</h1>
+            <button
+              className="hero-resume-btn"
+              onClick={handleResumeClick}
+              disabled={!firstLessonId}
+            >
+              RESUME COURSE
+            </button>
+          </div>
         </div>
       </div>
     </div>

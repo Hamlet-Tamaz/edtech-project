@@ -1,3 +1,34 @@
+/* Import Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;600;700&family=Merriweather:wght@300;400;700&display=swap');
+
+:root {
+  /* Brand colors */
+  --brand-color: #FF631E;
+  --brand-color-light: rgba(255, 99, 30, 0.08);
+  --brand-color-border: rgba(255, 99, 30, 0.3);
+
+  /* Theme colors */
+  --color-theme-contrast-complementary-rgb: 255, 255, 255;
+  --color-theme-contrast-complementary: #fff;
+  --color-theme-contrast-rgb: 0, 0, 0;
+  --color-theme-contrast: #000;
+  --color-theme-rgb: 116, 122, 126;
+  --color-theme-tint: #f1f2f2;
+  --color-theme-transparent: #747a7e1A;
+  --color-theme: #747a7e;
+
+  /* Font families */
+  --font-family-base: Lato, sans-serif;
+  --font-family-special: Merriweather, Georgia, serif;
+  --mon-theme-font-body: var(--font-family-special);
+  --mon-theme-font-heading: var(--font-family-base);
+
+  /* Header colors */
+  --color-background: #fff;
+  --color-header-bar: var(--color-theme);
+  --color-header-text: #000;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -8,11 +39,10 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Lato', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
-    'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-family-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f9f9f9;
+  background-color: var(--color-theme-tint);
 }
 
 #root {
@@ -25,9 +55,19 @@ img {
   height: auto;
 }
 
+/* Heading styles */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-base);
+}
+
+/* Paragraphs use Lato by default - specific lesson content paragraphs override this */
+p {
+  font-family: var(--font-family-base);
+}
+
 /* Button reset */
 button {
-  font-family: inherit;
+  font-family: var(--font-family-base);
 }
 
 /* Link reset */

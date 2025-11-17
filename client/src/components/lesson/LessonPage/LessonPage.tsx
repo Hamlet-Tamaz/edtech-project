@@ -14,7 +14,7 @@ const LessonPage: React.FC<LessonPageProps> = ({ lesson, totalLessons, blocks })
   return (
     <div className="lesson-page">
       <LessonHeader lesson={lesson} totalLessons={totalLessons} />
-      <LessonContent blocks={blocks} />
+      <LessonContent lesson={lesson} blocks={blocks} />
     </div>
   )
 }

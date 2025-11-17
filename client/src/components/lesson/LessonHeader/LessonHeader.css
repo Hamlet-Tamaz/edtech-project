@@ -1,28 +1,37 @@
 .lesson-header {
-  padding: 4rem 2rem 3rem;
-  text-align: center;
-  border-bottom: 1px solid #e0e0e0;
-  background-color: white;
+  padding: 0 6rem 6.7rem 18rem;
+  text-align: left;
+  background-color: var(--color-background);
 }
 
 .lesson-header-pagination {
   font-size: 1.3rem;
-  color: #999;
+  color: var(--color-theme);
   margin-bottom: 1rem;
-  text-transform: uppercase;
   letter-spacing: 0.05em;
+  font-style: italic;
+  font-family: var(--font-family-special);
 }
 
 .lesson-header-title {
-  font-size: 3.6rem;
+  font-size: 4rem;
   font-weight: 700;
   margin: 0 0 2rem 0;
-  color: #333;
-  line-height: 1.3;
+  color: var(--color-header-text);
+  line-height: 1.2;
+  font-family: var(--font-family-base);
 }
 
 .lesson-header .author-info {
-  justify-content: center;
+  padding: 0 2rem 1.5rem 0;
+  border-bottom: 0.5rem solid var(--color-theme);
+  width: fit-content;
+}
+
+.lesson-header .author-name {
+  color: var(--color-header-text);
+  font-family: var(--font-family-base);
+  letter-spacing: 0.05rem;
 }
 
 /* Responsive adjustments */

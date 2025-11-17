@@ -6,9 +6,10 @@ import './HomePage.css'
 
 interface HomePageProps {
   lessons: Lesson[]
+  lessonStatuses: Record<string, 'not_started' | 'in_progress' | 'completed'>
 }
 
-const HomePage: React.FC<HomePageProps> = ({ lessons }) => {
+const HomePage: React.FC<HomePageProps> = ({ lessons, lessonStatuses }) => {
   const firstLessonId = lessons.length > 0 ? lessons[0].id : undefined
 
   return (
@@ -27,7 +28,7 @@ const HomePage: React.FC<HomePageProps> = ({ lessons }) => {
             <LessonCard
               key={lesson.id}
               lesson={lesson}
-              isCompleted={false}
+              status={lessonStatuses[lesson.id] || 'not_started'}
             />
           ))}
         </div>

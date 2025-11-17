@@ -8,6 +8,7 @@
   color: #333;
   margin: 0 0 2rem 0;
   line-height: 1.5;
+  font-family: var(--font-family-special);
 }
 
 .question-media {

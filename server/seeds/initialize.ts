@@ -207,16 +207,28 @@ export const seed = async (knex: Knex) => {
       id: '1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d',
       title: 'Sample Lesson 1',
       order: 1,
+      introText: 'In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.',
+      descriptionText: 'Below is an example of Rise\'s knowledge check block for you to play with. We can\'t wait to see what you can do!\n\n👉 Consider how your block will look with different types of content.',
+      blockSectionTitle: 'Knowledge Check Block',
+      conclusionText: 'That\'s all folks!',
     },
     {
       id: '2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e',
       title: 'Sample Lesson 2',
       order: 2,
+      introText: 'In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.',
+      descriptionText: 'Below is an example of Rise\'s knowledge check block for you to play with. We can\'t wait to see what you can do!\n\n👉 Consider how your block will look with different types of content.',
+      blockSectionTitle: 'Knowledge Check Block',
+      conclusionText: 'That\'s all folks!',
     },
     {
       id: '3c4d5e6f-7a8b-9c0d-1e2f-3a4b5c6d7e8f',
       title: 'Sample Lesson 3',
       order: 3,
+      introText: 'In Rise, we use blocks to create custom lessons. Blocks are components you stack to create unique lessons that look gorgeous on every device, in every orientation.',
+      descriptionText: 'Below is an example of Rise\'s knowledge check block for you to play with. We can\'t wait to see what you can do!\n\n👉 Consider how your block will look with different types of content.',
+      blockSectionTitle: 'Knowledge Check Block',
+      conclusionText: 'That\'s all folks!',
     },
   ])
 

@@ -3,19 +3,36 @@
   align-items: center;
   justify-content: space-between;
   padding: 2rem;
-  background-color: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 0.4rem;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-theme-transparent);
+  border-radius: 0.8rem;
   text-decoration: none;
-  color: #333;
-  transition: all 0.2s;
+  color: var(--color-header-text);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
+  position: relative;
+}
+
+.lesson-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0.4rem;
+  background-color: transparent;
+  border-radius: 0.8rem 0 0 0.8rem;
+  transition: background-color 0.3s ease;
 }
 
 .lesson-card:hover {
-  background-color: #f9f9f9;
-  border-color: #0097d6;
+  background-color: var(--brand-color-light);
+  border-color: var(--brand-color-border);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.lesson-card:hover::before {
+  background-color: var(--brand-color);
 }
 
 .lesson-card-content {
@@ -36,17 +53,23 @@
   line-height: 1.5;
 }
 
-.lesson-card-check {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background-color: #5cb85c;
-  color: white;
+.lesson-status-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
   flex-shrink: 0;
+}
+
+.lesson-status-icon.completed {
+  color: #5cb85c;
+}
+
+.lesson-status-icon.in-progress {
+  color: var(--brand-color);
+}
+
+.lesson-status-icon.not-started {
+  color: #e0e0e0;
 }
 
 /* Responsive adjustments */
@@ -63,9 +86,4 @@
     font-size: 1.4rem;
   }
 
-  .lesson-card-check {
-    width: 2.6rem;
-    height: 2.6rem;
-    font-size: 1.6rem;
-  }
 }

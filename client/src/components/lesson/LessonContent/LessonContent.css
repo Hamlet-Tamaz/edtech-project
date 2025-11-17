@@ -33,17 +33,20 @@
   margin: 0;
   text-align: center;
   z-index: 1;
+  font-family: var(--font-family-special);
 }
 
 .lesson-description {
-  background-color: white;
+  background-color: var(--color-background);
   padding: 3rem;
-  border-radius: 0.4rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 0.8rem;
+  border: 1px solid var(--color-theme-transparent);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
   margin-bottom: 3rem;
   font-size: 1.6rem;
   line-height: 1.7;
-  color: #333;
+  color: var(--color-header-text);
+  font-family: var(--font-family-special);
 }
 
 .lesson-description p {
@@ -58,6 +61,37 @@
   display: flex;
   align-items: flex-start;
   gap: 1rem;
+}
+
+.lesson-block-section {
+  margin-top: 3rem;
+}
+
+.lesson-block-section-title {
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin: 0 0 3rem 0;
+  color: var(--color-header-text);
+  font-family: var(--font-family-base);
+}
+
+.lesson-conclusion {
+  margin-top: 4rem;
+  text-align: center;
+}
+
+.conclusion-divider {
+  border: none;
+  border-top: 1px solid var(--color-theme-transparent);
+  margin: 3rem 0 2rem;
+}
+
+.conclusion-text {
+  font-size: 1.8rem;
+  color: var(--color-theme);
+  font-style: italic;
+  margin: 0;
+  font-family: var(--font-family-special);
 }
 
 /* Responsive adjustments */
@@ -77,5 +111,13 @@
   .lesson-description {
     padding: 2rem;
     font-size: 1.4rem;
+  }
+
+  .lesson-block-section-title {
+    font-size: 2rem;
+  }
+
+  .conclusion-text {
+    font-size: 1.6rem;
   }
 }
