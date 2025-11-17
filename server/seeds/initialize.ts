@@ -64,13 +64,36 @@ export const seed = async (knex: Knex) => {
     },
   ])
 
-  await knex('knowledgeCheckBlocks').insert({
-    id: 'e50acfd3-a870-4cad-9ef2-a2ca30d24d81',
-    questionId: 'a8ebfafd-d81a-42ec-b54c-c14d007cd54e',
-    feedback: 'I just love cookies and a warm cup of coffee!',
-  })
+  await knex('knowledgeCheckBlocks').insert([
+    {
+      id: 'e50acfd3-a870-4cad-9ef2-a2ca30d24d81',
+      questionId: 'a8ebfafd-d81a-42ec-b54c-c14d007cd54e',
+      feedback: 'I just love cookies and a warm cup of coffee!',
+    },
+    {
+      id: 'd6e66ed2-d5e1-46e9-aaf7-4d31b8625ce0',
+      questionId: '5c96f2bd-090a-4d8a-80b8-4d90c4299101',
+      feedback: 'Great observation! This picture shows a person enjoying their favorite treat.',
+    },
+    {
+      id: 'df351bd7-7451-412d-a7dc-0e6133def875',
+      questionId: '66a06031-128d-494e-933c-3ddf0ccc395e',
+      feedback: 'Exactly right! This image captures a moment of simple pleasure.',
+    },
+    {
+      id: 'ea39f39f-7150-43d8-8713-da016ec5334c',
+      questionId: '70026c75-39ba-414e-9a8d-389258dece28',
+      feedback: 'Perfect! This scene could be from a cozy café or home kitchen.',
+    },
+    {
+      id: '299d8227-ee88-4cc8-8f67-35fa992c38c4',
+      questionId: 'c2fc1261-a638-433e-8995-4897052ca15f',
+      feedback: 'Well done! This timeless moment could be from any era.',
+    },
+  ])
 
   await knex('answers').insert([
+    // Answers for "What is this a picture of?"
     {
       id: '023d3f04-194a-484e-aad4-800ee04de372',
       knowledgeCheckBlockId: 'e50acfd3-a870-4cad-9ef2-a2ca30d24d81',
@@ -84,6 +107,94 @@ export const seed = async (knex: Knex) => {
       text: 'Donuts and cider',
       isCorrect: false,
       pos: 1,
+    },
+    // Answers for "Who is this a picture of?"
+    {
+      id: '782bab13-8c55-44d8-b2ec-4f889b62fcba',
+      knowledgeCheckBlockId: 'd6e66ed2-d5e1-46e9-aaf7-4d31b8625ce0',
+      text: 'A person enjoying a snack',
+      isCorrect: true,
+      pos: 0,
+    },
+    {
+      id: 'ca8b3a57-8d57-4f18-9d72-8e9108355e01',
+      knowledgeCheckBlockId: 'd6e66ed2-d5e1-46e9-aaf7-4d31b8625ce0',
+      text: 'A professional chef',
+      isCorrect: false,
+      pos: 1,
+    },
+    {
+      id: '1bfacb01-10a1-45c8-806d-10eb547a1c03',
+      knowledgeCheckBlockId: 'd6e66ed2-d5e1-46e9-aaf7-4d31b8625ce0',
+      text: 'A restaurant server',
+      isCorrect: false,
+      pos: 2,
+    },
+    // Answers for "Why is this a picture?"
+    {
+      id: 'd2929110-e20e-4f0d-b3d7-07b8cc43b81f',
+      knowledgeCheckBlockId: 'df351bd7-7451-412d-a7dc-0e6133def875',
+      text: 'To capture a moment of enjoyment',
+      isCorrect: true,
+      pos: 0,
+    },
+    {
+      id: '9a9e9687-e4c9-4906-a2ad-143200478c6a',
+      knowledgeCheckBlockId: 'df351bd7-7451-412d-a7dc-0e6133def875',
+      text: 'To advertise a product',
+      isCorrect: false,
+      pos: 1,
+    },
+    {
+      id: '5799936a-cdba-4d18-9db0-8054eb28518b',
+      knowledgeCheckBlockId: 'df351bd7-7451-412d-a7dc-0e6133def875',
+      text: 'To document an event',
+      isCorrect: false,
+      pos: 2,
+    },
+    // Answers for "Where is this picture from?"
+    {
+      id: '612cae16-f84f-4b65-846a-da2ad517d677',
+      knowledgeCheckBlockId: 'ea39f39f-7150-43d8-8713-da016ec5334c',
+      text: 'A cozy café or kitchen',
+      isCorrect: true,
+      pos: 0,
+    },
+    {
+      id: '60daa7f7-561d-46c8-8336-e5db2d20d293',
+      knowledgeCheckBlockId: 'ea39f39f-7150-43d8-8713-da016ec5334c',
+      text: 'A fancy restaurant',
+      isCorrect: false,
+      pos: 1,
+    },
+    {
+      id: '715d6bbf-7779-46b1-9f8e-b6c0847fa857',
+      knowledgeCheckBlockId: 'ea39f39f-7150-43d8-8713-da016ec5334c',
+      text: 'A food market',
+      isCorrect: false,
+      pos: 2,
+    },
+    // Answers for "When is this picture from?"
+    {
+      id: '4d6345ac-5342-49f4-9793-7b61ccf62d40',
+      knowledgeCheckBlockId: '299d8227-ee88-4cc8-8f67-35fa992c38c4',
+      text: 'A timeless moment',
+      isCorrect: true,
+      pos: 0,
+    },
+    {
+      id: '5ba761c1-8f59-4782-9fe7-6247788036d2',
+      knowledgeCheckBlockId: '299d8227-ee88-4cc8-8f67-35fa992c38c4',
+      text: 'The 1980s',
+      isCorrect: false,
+      pos: 1,
+    },
+    {
+      id: '9ca41c04-ee11-4d4a-a3ed-2a94b25fc1af',
+      knowledgeCheckBlockId: '299d8227-ee88-4cc8-8f67-35fa992c38c4',
+      text: 'The 2020s',
+      isCorrect: false,
+      pos: 2,
     },
   ])
 }
