@@ -1,13 +1,17 @@
 # Rise Developer Challenge - Implementation
 
+### Getting started
+
+Spent approximately one work day to build this project based on the instructions listed in the Coding Challenge section below. Review the Readme to see what work I did in this time and what items I've noted to do later as follow on projects, and instructions how to set up the project locally. 
+
+
 ## Table of Contents
 
-- [Part 1: The Coding Challenge](#part-1-the-coding-challenge)
+- [The Coding Challenge](#part-1-the-coding-challenge)
   - [Implementation Notes](#implementation-notes)
   - [Getting Started](#getting-started)
   - [Rebuilding Docker Containers](#rebuilding-docker-containers)
   - [Clearing User Progress/State](#clearing-user-progressstate)
-- [Part 2: Next Steps](#part-2-next-steps)
 - [Implementation Summary](#implementation-summary)
   - [Completed Features](#completed-features)
   - [Application Structure](#application-structure)
@@ -29,7 +33,7 @@
 
 ---
 
-## Part 1: The Coding Challenge
+## The Coding Challenge
 
 Rise allows customers to create responsive single page, vertically scrolling lessons which include a variety of modular elements called Blocks. These Blocks can be as simple as text and image layouts, videos, image galleries, to more complex components like interactive flash cards, tabbed modules and accordions.
 
@@ -46,8 +50,6 @@ At a minimum, your implementation should:
   - Your interactive block's UI state must be persisted via the REST API (no storing it in localStorage, cookies, etc.)
 - [x] Once completed, push your solution to the Github classroom for us to review. If additional setup steps beyond the ones provided are required, please include them in your submission.
 
-What you choose to implement from there is up to you. :)
-
 ### Implementation notes
 
 - You only need to implement the box under the "Knowledge Check Block" heading with the image, choices, and feedback; don't worry about implementing the sidebar or lesson header.
@@ -56,11 +58,83 @@ What you choose to implement from there is up to you. :)
   - The REST API currently only returns the parent `knowledgeCheckBlock` with no questions, answers, or media tied to it.
 - When we evaluate your submission, we will use the existing steps outlined in this [README](#getting-started) to run it.
 
-### Getting started
+---
 
-The challenge should take between 3 and 5 hours depending on experience level and we prefer you not devote more time than that. Instead, we ask that you either self-review your PR or share notes in the "Candidate Notes" section below about features or other details that were omitted due to time constraints. This will give our team the opportunity to see how you prioritize you work and should limit the time commitment required.
+## Candidate Notes (from dev)
 
-Lastly, a "Feedback" pull request is automatically created by GitHub Classroom; please commit your work to the `master` branch and **do not merge** the pull request. When you are satisfied with your solution, share the link to the Feedback pull request with the recruiter. Reviewers will be able to review the diff in the pull request in GitHub. We encourage you to treat this submission as a PR that will contribute to an existing codebase and be ready to merge.
+### Design Decisions
+
+- **Mobile Menu**: Implemented as an overlay when on mobile devices for better UX. The menu slides in from the left with a backdrop overlay.
+- **Sidebar Placement**: Placed the expand/collapse caret icon to the right of the section name since the user's mouse typically comes from the right of the menu, making the entire row more visibly clickable.
+- **Pagination**: Showing lesson pagination at top right header as well as top of page body. This location is always visible, even after scrolling.
+- **Home Button**: Kept the home button visible along with the menu and pagination, as it's not always visible when scrolled down if only shown on scroll-up.
+- **Extra Color**: Addd some saddtional color or highlihgt is some minor locaitons.
+
+### Data Structure
+
+- **Lesson Organization**: Presumed that the lesson builder tool would be used to generate various, dynamic pages. Added variability with sections and section ordering.
+- **Block Reusability**: The first 3 lessons have the same questions which get dynamically referenced regardless of where you fill it in. This is intentional and demonstrates how blocks can be reused across lessons. To have same questions in different sections that don't link, simply give them different IDs.
+- Migrations aren't intedndd for production use, but instead made to easily spin up and recreate this challenge.
+- No table for courses, so we only have one course with a hard-coded name.
+- The seeded data (questions, answers, and feedback on success/error) aren't necessarily accurate. We get the same feedback for both correct and incorrect answers.
+
+### Implementation Approach
+
+- **Component Architecture**: Used a modular component structure with clear separation of concerns. Each component is self-contained with its own CSS.
+- **State Management**: Implemented local component state with API persistence rather than using Redux or other state management libraries, keeping the solution simple and focused.
+- **Performance**: Implemented batch state fetching to reduce API calls, retry logic with exponential backoff for reliability, and debouncing where appropriate.
+- **Type Safety**: Full TypeScript implementation throughout for type safety and better developer experience.
+
+### Creative Freedoms
+
+- Took some creative freedoms with the mobile menu design and small design improvements while maintaining the core requirements.
+- Given more time, I can ensure that everything is pixel-perfect as designed.
+- Added section-based organization to the sidebar for better navigation structure.
+
+---
+
+## Future Enhancements (from dev)
+
+The following features were identified but not implemented due to time constraints:
+
+### High Priority
+
+- [ ] The creator of the lesson should be able to choose: when a wrong answer is given, should the correct answer be shown or not?
+- [ ] The lesson gets progressively completed as the user scrolls, opens all segments that can be expanded, or answers questions correctly; and it is marked completed when everything is done and they click to move onto the next question.
+- [ ] Add error messages when clicking submit on a block with no answer selected
+- [ ] Add a button at the bottom of every lesson that takes the user to the next lesson
+- [ ] Ensure that all functions especially expensive queries are optimized and run efficient
+- [ ] do a code review, analyze review from CodeRabbit to sensure to major flaws or security risks.
+
+### Medium Priority
+
+- [ ] Start initial scroll on lesson page a bit low and show the Home button when scrolling up past a certain point
+- [ ] Add ability to have image/icon instead of "RD" initials for author
+- [ ] Add ability to stretch Blocks
+- [ ] Allow zoom in on image of Q&A block (partially implemented with ImageModal)
+- [ ] Further align design with example (pixel-perfect matching)
+- [ ] Add ability to have dropdown sections in sidebar
+- [ ] Add smooth transitions everywhere (transition from home to lesson and back)
+
+### Low Priority / Code Quality
+
+- [ ] Remove menu from home page (if not needed)
+- [ ] Fully convert to SCSS for better CSS organization
+- [ ] Code cleanup; remove any duplicates and move to common location whatever possible
+- [ ] Make sure all the fonts (sizes, weights, etc), margins/spacings, and colors are all accurate
+
+### Additional Features
+
+- [ ] Authentication system with user login/logout; need to add relevant DB fields
+- [ ] Session management
+- [ ] Dynamic author info from logged-in user
+- [ ] Completion tracking across all courses
+- [ ] Additional block types (text blocks, image galleries, video blocks, accordions, tabs)
+- [ ] Unit tests for components
+- [ ] Integration tests for API
+- [ ] E2E tests for user flows
+
+## Setup Instructions and Relevant Notes
 
 #### Install Docker
 
@@ -120,10 +194,6 @@ npm run docker:db:reset
 ```
 
 Note: The seed file automatically clears all user block states when it runs, so running `db:reset` will give you a completely fresh start.
-
-## Part 2: Next Steps
-
-Once submitted, your challenge will be reviewed by one or two engineers on the team. If the submission meets expectations for the role you will be scheduled to discuss the code and explain your decisions to a small group of developers and stakeholders at Articulate. The format is modeled after the way we conduct pairing sessions and is meant to give you a glimpse into the way we work. We are SUPER friendly and it will be a fun conversation.
 
 ---
 
@@ -830,82 +900,6 @@ tech-challenge-Hamlet-Tamaz/
 
 ---
 
-## Candidate Notes
-
-### Design Decisions
-
-- **Mobile Menu**: Implemented as an overlay when on mobile devices for better UX. The menu slides in from the left with a backdrop overlay.
-- **Sidebar Placement**: Placed the expand/collapse caret icon to the right of the section name since the user's mouse typically comes from the right of the menu, making the entire row more visibly clickable.
-- **Pagination**: Showing lesson pagination at top right header as well as top of page body. This location is always visible, even after scrolling.
-- **Home Button**: Kept the home button visible along with the menu and pagination, as it's not always visible when scrolled down if only shown on scroll-up.
-- **Extra Color**: Addd some saddtional color or highlihgt is some minor locaitons.
-
-### Data Structure
-
-- **Lesson Organization**: Presumed that the lesson builder tool would be used to generate various, dynamic pages. Added variability with sections and section ordering.
-- **Block Reusability**: The first 3 lessons have the same questions which get dynamically referenced regardless of where you fill it in. This is intentional and demonstrates how blocks can be reused across lessons. To have same questions in different sections that don't link, simply give them different IDs.
-- Migrations aren't intedndd for production use, but instead made to easily spin up and recreate this challenge.
-- No table for courses, so we only have one course with a hard-coded name.
-- The seeded data (questions, answers, and feedback on success/error) aren't necessarily accurate. We get the same feedback for both correct and incorrect answers.
-
-### Implementation Approach
-
-- **Component Architecture**: Used a modular component structure with clear separation of concerns. Each component is self-contained with its own CSS.
-- **State Management**: Implemented local component state with API persistence rather than using Redux or other state management libraries, keeping the solution simple and focused.
-- **Performance**: Implemented batch state fetching to reduce API calls, retry logic with exponential backoff for reliability, and debouncing where appropriate.
-- **Type Safety**: Full TypeScript implementation throughout for type safety and better developer experience.
-
-### Creative Freedoms
-
-- Took some creative freedoms with the mobile menu design and small design improvements while maintaining the core requirements.
-- Given more time, I can ensure that everything is pixel-perfect as designed.
-- Added section-based organization to the sidebar for better navigation structure.
-
----
-
-## Future Enhancements
-
-The following features were identified but not implemented due to time constraints:
-
-### High Priority
-
-- [ ] The creator of the lesson should be able to choose: when a wrong answer is given, should the correct answer be shown or not?
-- [ ] The lesson gets progressively completed as the user scrolls, opens all segments that can be expanded, or answers questions correctly; and it is marked completed when everything is done and they click to move onto the next question.
-- [ ] Add error messages when clicking submit on a block with no answer selected
-- [ ] Add a button at the bottom of every lesson that takes the user to the next lesson
-- [ ] Ensure that all functions especially expensive queries are optimized and run efficient
-- [ ] do a code review, analyze review from CodeRabbit to sensure to major flaws or security risks.
-
-### Medium Priority
-
-- [ ] Start initial scroll on lesson page a bit low and show the Home button when scrolling up past a certain point
-- [ ] Add ability to have image/icon instead of "RD" initials for author
-- [ ] Add ability to stretch Blocks
-- [ ] Allow zoom in on image of Q&A block (partially implemented with ImageModal)
-- [ ] Further align design with example (pixel-perfect matching)
-- [ ] Add ability to have dropdown sections in sidebar
-- [ ] Add smooth transitions everywhere (transition from home to lesson and back)
-
-### Low Priority / Code Quality
-
-- [ ] Remove menu from home page (if not needed)
-- [ ] Fully convert to SCSS for better CSS organization
-- [ ] Code cleanup; remove any duplicates and move to common location whatever possible
-- [ ] Make sure all the fonts (sizes, weights, etc), margins/spacings, and colors are all accurate
-
-### Additional Features
-
-- [ ] Authentication system with user login/logout; need to add relevant DB fields
-- [ ] Session management
-- [ ] Dynamic author info from logged-in user
-- [ ] Completion tracking across all courses
-- [ ] Additional block types (text blocks, image galleries, video blocks, accordions, tabs)
-- [ ] Unit tests for components
-- [ ] Integration tests for API
-- [ ] E2E tests for user flows
-
----
-
 ## Conclusion
 
 The application is fully functional with all required features implemented:
@@ -917,3 +911,9 @@ The application is fully functional with all required features implemented:
 - ✅ Type-safe TypeScript implementation
 - ✅ Matches design specifications
 - ✅ Ready for review and deployment
+
+<img width="1712" height="3055" alt="image" src="https://github.com/user-attachments/assets/795fc6ff-86e3-4621-943b-d2c4b076e805" />
+
+<img width="1712" height="9641" alt="image" src="https://github.com/user-attachments/assets/28049f8b-8403-42d9-b482-0097f524ffe7" />
+
+<img width="1712" height="10911" alt="image" src="https://github.com/user-attachments/assets/027f7906-e776-4e86-8e80-4092150c20f9" />
